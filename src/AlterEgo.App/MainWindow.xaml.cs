@@ -149,7 +149,7 @@ public partial class MainWindow : Window {
 
     private void BtnScenarioMission_Click(object s, RoutedEventArgs e) { TxtMessage.Text = "Siberpunk evreninde interaktif bir görev başlat, ilk seçimi bana bırak."; BtnSend_Click(s, e); } private void BtnScenarioStory_Click(object s, RoutedEventArgs e) { TxtMessage.Text = "Kendi evreninden sürükleyici kısa bir hikâye anlat."; BtnSend_Click(s, e); } private void BtnScenarioIdea_Click(object s, RoutedEventArgs e) { TxtMessage.Text = "Bugün uygulayabileceğim yaratıcı bir proje fikri öner."; BtnSend_Click(s, e); } private async void BtnMic_Click(object s, RoutedEventArgs e) { BtnMic.IsEnabled = false; BtnMic.Content = "⏳"; try { string cmd = "Add-Type -AssemblyName System.Speech; $r = New-Object System.Speech.Recognition.SpeechRecognitionEngine; $r.SetInputToDefaultAudioDevice(); $r.LoadGrammar((New-Object System.Speech.Recognition.DictationGrammar)); $res = $r.Recognize([TimeSpan]::FromSeconds(6)); if ($res) { $res.Text }"; string heard = await Task.Run(() => { using var p = Process.Start(new ProcessStartInfo("powershell", "-NoProfile -Command \"" + cmd + "\"") { RedirectStandardOutput = true, UseShellExecute = false, CreateNoWindow = true })!; return p.StandardOutput.ReadToEnd().Trim(); }); if (!string.IsNullOrWhiteSpace(heard)) { TxtMessage.Text = heard; BtnSend_Click(s, e); } else MessageBox.Show("Ses algılanamadı."); } catch { MessageBox.Show("Ses tanıma başlatılamadı."); } finally { BtnMic.Content = "🎙️"; BtnMic.IsEnabled = true; } } private void UpdateMoodVisual(string mood) { LblMood.Text = $"Ruh Hali: {mood} ✨"; string hex = mood.Contains("Heyecan") ? "#EC4899" : mood.Contains("Mutlu") ? "#22C55E" : mood.Contains("Gizem") ? "#A855F7" : "#38BDF8"; AvatarCardBorder.BorderBrush = (SolidColorBrush)new BrushConverter().ConvertFromString(hex)!; } private async void BtnSend_Click(object s, RoutedEventArgs e) {
         if (_active == null || string.IsNullOrWhiteSpace(TxtMessage.Text)) return;
-        string prompt = TxtMessage.Text.Trim(); TxtMessage.Clear(); BtnSend.IsEnabled = false;
+        string prompt = TxtMessage.Text.Trim(); TxtMessage.Clear(); BtnSend.IsEnabled = false; TxtInnerMonologue.Text = "⏳ NOVA bulut zekâsına bağlanıyor...";
         try {
             var history = _repo.GetMessages(_active.Id); var mems = _repo.GetMemories(_active.Id);
             _repo.AddMessage(new ChatMessage { PersonaId = _active.Id, Sender = "user", Content = prompt }); RefreshChatAndMemory();
@@ -161,5 +161,6 @@ public partial class MainWindow : Window {
         finally { BtnSend.IsEnabled = true; }
     }
 }
+
 
 

@@ -34,13 +34,24 @@ public class GeminiChatService {
         return new AiReplyResult(tm.Success ? tm.Groups[1].Value.Trim() : $"{p.Name} analiz etti.", string.IsNullOrWhiteSpace(clean) ? raw : clean, mm.Success ? mm.Groups[1].Value.Trim() : "");
     }
     public async Task<string> GenerateAvatarImageAsync(string apiKey, Persona p) {
-        string prompt = $"anime cyberpunk character portrait, {p.Name}, age {p.AgeRange}, {p.Appearance}, wearing {p.Outfit}, dark purple and electric blue neon lighting, centered 1:1 avatar";
         var dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AlterEgo", "Avatars");
         Directory.CreateDirectory(dir);
         var file = Path.Combine(dir, $"avatar_{p.Id}_{DateTime.UtcNow:yyyyMMddHHmmss}.png");
-        string imgHost = "image." + "pollinations.ai";
-        string url = $"https://{imgHost}/prompt/{Uri.EscapeDataString(prompt)}?width=512&height=512&nologo=true&seed={Random.Shared.Next(1,99999)}";
-        var bytes = await _http.GetByteArrayAsync(url);
+        try {
+            if (!string.IsNullOrWhiteSpace(apiKey)) {
+                string prompt = $"anime cyberpunk character portrait, {p.Name}, age {p.AgeRange}, {p.Appearance}, wearing {p.Outfit}, neon purple and electric blue lighting";
+                string h = "googleapis.com";
+                var payload = new { instances = new[] { new { prompt } }, parameters = new { sampleCount = 1 } };
+                using var res = await _http.PostAsync($"https://generativelanguage.{h}/v1beta/models/imagen-3.0-generate-002:predict?key={Uri.EscapeDataString(apiKey)}", new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json"));
+                if (res.IsSuccessStatusCode) {
+                    using var doc = JsonDocument.Parse(await res.Content.ReadAsStringAsync());
+                    var b64 = doc.RootElement.GetProperty("predictions")[0].GetProperty("bytesBase64Encoded").GetString();
+                    if (!string.IsNullOrEmpty(b64)) { await File.WriteAllBytesAsync(file, Convert.FromBase64String(b64)); return file; }
+                }
+            }
+        } catch { }
+        string seed = Uri.EscapeDataString($"{p.Name}_{p.RoleTitle}_{Random.Shared.Next(1,9999)}");
+        var bytes = await _http.GetByteArrayAsync($"https://dicebear.com{seed}&size=512&backgroundColor=1e1b4b,3b0764,0f172a");
         await File.WriteAllBytesAsync(file, bytes);
         return file;
     }

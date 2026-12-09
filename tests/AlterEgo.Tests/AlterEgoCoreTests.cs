@@ -19,7 +19,9 @@ public class AlterEgoCoreTests {
             Assert.Single(repo.GetMessages(id));
         } finally {
             SqliteConnection.ClearAllPools();
-            if (File.Exists(dbFile)) File.Delete(dbFile);
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+            try { if (File.Exists(dbFile)) File.Delete(dbFile); } catch { }
         }
     }
 
@@ -31,7 +33,7 @@ public class AlterEgoCoreTests {
             svc.SaveApiKey("AIzaTestSecretKey123");
             Assert.True(svc.HasApiKey());
             Assert.Equal("AIzaTestSecretKey123", svc.LoadApiKey());
-        } finally { if (Directory.Exists(dir)) Directory.Delete(dir, true); }
+        } finally { try { if (Directory.Exists(dir)) Directory.Delete(dir, true); } catch { } }
     }
 
     [Fact]

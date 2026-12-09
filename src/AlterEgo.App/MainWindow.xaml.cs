@@ -1,6 +1,7 @@
 ﻿using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media.Animation;
 using AlterEgo.App.Data;
 using AlterEgo.App.Models;
 using AlterEgo.App.Services;
@@ -16,6 +17,19 @@ public partial class MainWindow : Window {
         InitializeComponent();
         UpdateKeyStatus();
         LoadPersonas();
+    }
+
+    private async void Window_Loaded(object sender, RoutedEventArgs e) {
+        var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
+        SplashLogo.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(650)));
+        SplashScale.BeginAnimation(System.Windows.Media.ScaleTransform.ScaleXProperty, new DoubleAnimation(0.72, 1.03, TimeSpan.FromMilliseconds(850)) { EasingFunction = ease });
+        SplashScale.BeginAnimation(System.Windows.Media.ScaleTransform.ScaleYProperty, new DoubleAnimation(0.72, 1.03, TimeSpan.FromMilliseconds(850)) { EasingFunction = ease });
+        SplashSub.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(700)) { BeginTime = TimeSpan.FromMilliseconds(300) });
+        await Task.Delay(1450);
+        SplashOverlay.BeginAnimation(OpacityProperty, new DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(500)));
+        MainContentGrid.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(500)));
+        await Task.Delay(520);
+        SplashOverlay.Visibility = Visibility.Collapsed;
     }
 
     private void UpdateKeyStatus() =>

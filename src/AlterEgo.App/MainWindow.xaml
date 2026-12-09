@@ -1,74 +1,85 @@
 ﻿<Window x:Class="AlterEgo.App.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="ALTER EGO - AI Persona &amp; Hafıza Merkezi" Height="720" Width="1150" Background="#0F172A" Foreground="#F8FAFC" WindowStartupLocation="CenterScreen">
-    <Grid Margin="12">
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="260"/><ColumnDefinition Width="*"/><ColumnDefinition Width="280"/>
-        </Grid.ColumnDefinitions>
-
-        <Border Grid.Column="0" Background="#1E293B" CornerRadius="8" Padding="10" Margin="0,0,10,0">
-            <DockPanel>
-                <TextBlock DockPanel.Dock="Top" Text="ALTER EGO KARAKTERLERİ" FontWeight="Bold" FontSize="14" Foreground="#38BDF8" Margin="0,0,0,8"/>
-                <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
-                    <TextBox x:Name="TxtNewName" ToolTip="Karakter Adı" Margin="0,0,0,4" Text="Yeni Karakter"/>
-                    <TextBox x:Name="TxtNewRole" ToolTip="Rol / Uzmanlık" Margin="0,0,0,4" Text="Yazılım Mimarı"/>
-                    <TextBox x:Name="TxtNewTone" ToolTip="Ton" Margin="0,0,0,4" Text="Kısa ve Teknik"/>
-                    <TextBox x:Name="TxtNewPrompt" Height="55" TextWrapping="Wrap" AcceptsReturn="True" Margin="0,0,0,6" Text="Doğrudan çalışan çözüm üret."/>
-                    <UniformGrid Columns="2">
-                        <Button Content="+ Ekle" Click="BtnAddPersona_Click" Margin="0,0,4,0"/>
-                        <Button Content="Sil" Background="#DC2626" Click="BtnDeletePersona_Click"/>
-                    </UniformGrid>
-                </StackPanel>
-                <ListBox x:Name="LstPersonas" Background="#0F172A" Foreground="#F8FAFC" BorderThickness="0" DisplayMemberPath="Name" SelectionChanged="LstPersonas_SelectionChanged"/>
-            </DockPanel>
-        </Border>
-
-        <Border Grid.Column="1" Background="#1E293B" CornerRadius="8" Padding="10">
-            <DockPanel>
-                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
-                    <TextBlock x:Name="LblActiveHeader" Text="Aktif Karakter" FontWeight="Bold" FontSize="16" VerticalAlignment="Center"/>
-                    <Button DockPanel.Dock="Right" Content="Sohbeti Temizle" Background="#475569" Click="BtnClearChat_Click"/>
+        Title="ALTER EGO - AI Persona &amp; Hafıza Merkezi" Height="740" Width="1180"
+        Background="#070B14" Foreground="#F8FAFC" WindowStartupLocation="CenterScreen"
+        Icon="pack://application:,,,/Assets/app.ico" Loaded="Window_Loaded">
+    <Grid>
+        <Grid x:Name="MainContentGrid" Margin="12" Opacity="0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="265"/><ColumnDefinition Width="*"/><ColumnDefinition Width="285"/>
+            </Grid.ColumnDefinitions>
+            <Border Grid.Column="0" Background="#111827" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="10" Padding="10" Margin="0,0,10,0">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Top" HorizontalAlignment="Center" Margin="0,2,0,10">
+                        <Image Source="pack://application:,,,/Assets/icon.png" Height="88" Width="88" RenderOptions.BitmapScalingMode="HighQuality"/>
+                        <TextBlock Text="ALTER EGO" FontWeight="Bold" FontSize="15" Foreground="#38BDF8" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                    </StackPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="KARAKTERLER" FontWeight="Bold" FontSize="12" Foreground="#94A3B8" Margin="0,0,0,6"/>
+                    <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                        <TextBox x:Name="TxtNewName" Margin="0,0,0,4" Text="Yeni Karakter"/>
+                        <TextBox x:Name="TxtNewRole" Margin="0,0,0,4" Text="Yazılım Mimarı"/>
+                        <TextBox x:Name="TxtNewTone" Margin="0,0,0,4" Text="Kısa ve Teknik"/>
+                        <TextBox x:Name="TxtNewPrompt" Height="50" TextWrapping="Wrap" AcceptsReturn="True" Margin="0,0,0,6" Text="Doğrudan çalışan çözüm üret."/>
+                        <UniformGrid Columns="2">
+                            <Button Content="+ Ekle" Click="BtnAddPersona_Click" Margin="0,0,4,0"/>
+                            <Button Content="Sil" Background="#DC2626" Click="BtnDeletePersona_Click"/>
+                        </UniformGrid>
+                    </StackPanel>
+                    <ListBox x:Name="LstPersonas" Background="#0B1120" Foreground="#F8FAFC" BorderThickness="0" DisplayMemberPath="Name" SelectionChanged="LstPersonas_SelectionChanged"/>
                 </DockPanel>
-                <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
-                    <Button DockPanel.Dock="Right" x:Name="BtnSend" Content="Gönder" Width="90" Margin="8,0,0,0" Click="BtnSend_Click"/>
-                    <TextBox x:Name="TxtMessage" Height="42" TextWrapping="Wrap" KeyDown="TxtMessage_KeyDown"/>
+            </Border>
+            <Border Grid.Column="1" Background="#111827" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="10" Padding="10">
+                <DockPanel>
+                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                        <TextBlock x:Name="LblActiveHeader" Text="Aktif Karakter" FontWeight="Bold" FontSize="16" VerticalAlignment="Center"/>
+                        <Button DockPanel.Dock="Right" Content="Sohbeti Temizle" Background="#334155" Click="BtnClearChat_Click"/>
+                    </DockPanel>
+                    <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+                        <Button DockPanel.Dock="Right" x:Name="BtnSend" Content="Gönder" Width="90" Margin="8,0,0,0" Click="BtnSend_Click"/>
+                        <TextBox x:Name="TxtMessage" Height="42" TextWrapping="Wrap" KeyDown="TxtMessage_KeyDown"/>
+                    </DockPanel>
+                    <ScrollViewer x:Name="ChatScroll" VerticalScrollBarVisibility="Auto" Background="#0B1120" Padding="8">
+                        <ItemsControl x:Name="ChatList">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="#1E293B" CornerRadius="8" Padding="9" Margin="0,0,0,6">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Sender}" FontWeight="Bold" Foreground="#38BDF8" FontSize="11"/>
+                                            <TextBlock Text="{Binding Content}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
                 </DockPanel>
-                <ScrollViewer x:Name="ChatScroll" VerticalScrollBarVisibility="Auto" Background="#0F172A" Padding="8">
-                    <ItemsControl x:Name="ChatList">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <Border Background="#1E293B" CornerRadius="6" Padding="8" Margin="0,0,0,6">
-                                    <StackPanel>
-                                        <TextBlock Text="{Binding Sender}" FontWeight="Bold" Foreground="#38BDF8" FontSize="11"/>
-                                        <TextBlock Text="{Binding Content}" TextWrapping="Wrap" Margin="0,3,0,0"/>
-                                    </StackPanel>
-                                </Border>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </ScrollViewer>
-            </DockPanel>
-        </Border>
-
-        <Border Grid.Column="2" Background="#1E293B" CornerRadius="8" Padding="10" Margin="10,0,0,0">
-            <DockPanel>
-                <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
-                    <TextBlock Text="GÜVENLİ GEMINI API AYARI" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,6"/>
-                    <PasswordBox x:Name="PwdApiKey" Background="#0F172A" Foreground="White" Padding="6" Margin="0,0,0,6"/>
-                    <Button Content="API Anahtarını Şifreli Kaydet" Click="BtnSaveKey_Click"/>
-                    <TextBlock x:Name="LblKeyStatus" Text="Durum: Kontrol ediliyor..." FontSize="11" Foreground="#94A3B8" Margin="0,4,0,0"/>
-                </StackPanel>
-                <TextBlock DockPanel.Dock="Top" Text="KARAKTER KALICI HAFIZASI" FontWeight="Bold" Foreground="#38BDF8" Margin="0,6,0,6"/>
-                <StackPanel DockPanel.Dock="Bottom" Margin="0,6,0,0">
-                    <TextBox x:Name="TxtNewMemory" Margin="0,0,0,4"/>
-                    <UniformGrid Columns="2">
-                        <Button Content="+ Hafızaya Ekle" Click="BtnAddMemory_Click" Margin="0,0,4,0"/>
-                        <Button Content="Seçiliyi Sil" Background="#DC2626" Click="BtnDeleteMemory_Click"/>
-                    </UniformGrid>
-                </StackPanel>
-                <ListBox x:Name="LstMemories" Background="#0F172A" Foreground="#F8FAFC" BorderThickness="0" DisplayMemberPath="Fact"/>
-            </DockPanel>
-        </Border>
+            </Border>
+            <Border Grid.Column="2" Background="#111827" BorderBrush="#1E293B" BorderThickness="1" CornerRadius="10" Padding="10" Margin="10,0,0,0">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                        <TextBlock Text="GÜVENLİ GEMINI API AYARI" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,6"/>
+                        <PasswordBox x:Name="PwdApiKey" Background="#0B1120" Foreground="White" Padding="6" Margin="0,0,0,6"/>
+                        <Button Content="API Anahtarını Şifreli Kaydet" Click="BtnSaveKey_Click"/>
+                        <TextBlock x:Name="LblKeyStatus" Text="Durum: Kontrol ediliyor..." FontSize="11" Foreground="#94A3B8" Margin="0,4,0,0"/>
+                    </StackPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="KARAKTER KALICI HAFIZASI" FontWeight="Bold" Foreground="#38BDF8" Margin="0,6,0,6"/>
+                    <StackPanel DockPanel.Dock="Bottom" Margin="0,6,0,0">
+                        <TextBox x:Name="TxtNewMemory" Margin="0,0,0,4"/>
+                        <UniformGrid Columns="2">
+                            <Button Content="+ Hafızaya Ekle" Click="BtnAddMemory_Click" Margin="0,0,4,0"/>
+                            <Button Content="Seçiliyi Sil" Background="#DC2626" Click="BtnDeleteMemory_Click"/>
+                        </UniformGrid>
+                    </StackPanel>
+                    <ListBox x:Name="LstMemories" Background="#0B1120" Foreground="#F8FAFC" BorderThickness="0" DisplayMemberPath="Fact"/>
+                </DockPanel>
+            </Border>
+        </Grid>
+        <Grid x:Name="SplashOverlay" Background="#050811" IsHitTestVisible="False">
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                <Image x:Name="SplashLogo" Source="pack://application:,,,/Assets/icon.png" Width="230" Height="230" RenderOptions.BitmapScalingMode="HighQuality" RenderTransformOrigin="0.5,0.5" Opacity="0">
+                    <Image.RenderTransform><ScaleTransform x:Name="SplashScale" ScaleX="0.72" ScaleY="0.72"/></Image.RenderTransform>
+                </Image>
+                <TextBlock x:Name="SplashSub" Text="NEURAL PERSONA &amp; MEMORY ENGINE" FontSize="13" FontWeight="SemiBold" Foreground="#38BDF8" HorizontalAlignment="Center" Margin="0,12,0,0" Opacity="0"/>
+            </StackPanel>
+        </Grid>
     </Grid>
 </Window>
-
-

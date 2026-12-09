@@ -50,7 +50,16 @@ public class GeminiChatService {
                 string cleanF = Regex.Replace(rawFree, @"<(thought|memory)>.*?(</\1>|$)", "", RegexOptions.Singleline | RegexOptions.IgnoreCase).Trim();
                 return new AiReplyResult(tmF.Success ? tmF.Groups[1].Value.Trim() : $"{p.Name} bulut çekirdeği üzerinden düşündü.", string.IsNullOrWhiteSpace(cleanF) ? rawFree : cleanF, mmF.Success ? mmF.Groups[1].Value.Trim() : "");
             }
-            return new AiReplyResult($"{p.Name} çevrimdışı modda.", "Şu an internet bağlantısı veya ücretsiz bulut sunucusu yoğun; birkaç saniye sonra tekrar dene.", "");
+                        string q = userMsg.ToLowerInvariant();
+            string[] jokes = {
+                "Temel bir gün yapay zekâya sormuş: 'Benim geleceğim nasıl?' Yapay zekâ ekranı kapatıp: 'Şarjım bitiyor, kendi başının çaresine bak!' demiş.",
+                "Temel yeni aldığı akıllı saate bakıp Dursun'a dönmüş: 'Ula Dursun, bu saat nabzımı ölçüyor ama beynimi bulamıyor, kesin bozuk!'",
+                "Temel uzay gemisine binmiş, kontrol panelindeki tüm kırmızı tuşlara basmış. Bilgisayar 'Kendi kendini imha başlatıldı' deyince Temel: 'Oh be, sonunda Türkçe konuşan birini buldum!' demiş."
+            };
+            string localAns = (q.Contains("fıkra") || q.Contains("temel") || q.Contains("güldür"))
+                ? jokes[Random.Shared.Next(jokes.Length)]
+                : $"[{p.Name}]: '{userMsg}' mesajını aldım! Şu an ücretsiz bulut kotası dinlenmede ama ben buradayım. Yeni bir Gemini API anahtarı bağladığında sınırsız derin sohbete devam edebiliriz!";
+            return new AiReplyResult($"{p.Name} yerel mizah ve sohbet modülünü kullandı.", localAns, "");
         }
         using var doc = JsonDocument.Parse(body);
         string raw = doc.RootElement.GetProperty("candidates")[0].GetProperty("content").GetProperty("parts")[0].GetProperty("text").GetString() ?? "";
@@ -61,5 +70,6 @@ public class GeminiChatService {
     }
     public Task<string> GenerateAvatarImageAsync(string apiKey, Persona p) => throw new Exception("Kendi karakter portreni yüklemek için '🖼️ Seç' butonunu kullanabilirsin.");
 }
+
 
 

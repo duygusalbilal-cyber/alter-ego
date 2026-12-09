@@ -32,35 +32,22 @@ public class GeminiChatService {
         string url = $"https://generativelanguage.{host}/v1beta/models/gemini-2.5-flash:generateContent?key={Uri.EscapeDataString(apiKey)}";
         using var res = await _http.PostAsync(url, new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json"));
         string body = await res.Content.ReadAsStringAsync();
-        if (!res.IsSuccessStatusCode) throw new Exception($"API Hatası ({(int)res.StatusCode}): {body}");
-        using var doc = JsonDocument.Parse(body);
-        string raw = doc.RootElement.GetProperty("candidates")[0].GetProperty("content").GetProperty("parts")[0].GetProperty("text").GetString() ?? "";
-        var tMatch = Regex.Match(raw, @"<thought>(.*?)</thought>", RegexOptions.Singleline | RegexOptions.IgnoreCase);
-        var mMatch = Regex.Match(raw, @"<memory>(.*?)</memory>", RegexOptions.Singleline | RegexOptions.IgnoreCase);
-        string thinking = tMatch.Success ? tMatch.Groups[1].Value.Trim() : $"{p.Name} ({p.Tone}) bağlamı analiz etti.";
-        string suggestedMem = mMatch.Success ? mMatch.Groups[1].Value.Trim() : "";
-        string clean = Regex.Replace(raw, @"<(thought|memory)>.*?</\1>", "", RegexOptions.Singleline | RegexOptions.IgnoreCase).Trim();
-        return new AiReplyResult(thinking, string.IsNullOrWhiteSpace(clean) ? raw : clean, suggestedMem);
-    }
-    public async Task<string> GenerateAvatarImageAsync(string apiKey, Persona p) {
-        if (string.IsNullOrWhiteSpace(apiKey)) throw new InvalidOperationException("AI görsel üretimi için Ayarlar'dan API anahtarı girin.");
-        string prompt = $"High quality anime cyberpunk character portrait, {p.Name}, age {p.AgeRange}, {p.Appearance}, wearing {p.Outfit}, dark purple and electric blue neon lighting, centered framing, 1:1 square avatar";
-        var payload = new { contents = new[] { new { parts = new[] { new { text = prompt } } } } };
-        string host = "googleapis.com";
-        string url = $"https://generativelanguage.{host}/v1beta/models/gemini-2.5-flash-image:generateContent?key={Uri.EscapeDataString(apiKey)}";
-        using var res = await _http.PostAsync(url, new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json"));
-        string body = await res.Content.ReadAsStringAsync();
-        if (!res.IsSuccessStatusCode) throw new Exception($"Görsel Üretim Hatası ({(int)res.StatusCode}): {body}");
-        using var doc = JsonDocument.Parse(body);
-        foreach (var part in doc.RootElement.GetProperty("candidates")[0].GetProperty("content").GetProperty("parts").EnumerateArray()) {
-            if (part.TryGetProperty("inlineData", out var inline) && inline.TryGetProperty("data", out var b64)) {
                 var dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AlterEgo", "Avatars");
-                Directory.CreateDirectory(dir);
-                var file = Path.Combine(dir, $"avatar_{p.Id}_{DateTime.UtcNow:yyyyMMddHHmmss}.png");
-                await File.WriteAllBytesAsync(file, Convert.FromBase64String(b64.GetString()!));
-                return file;
+        Directory.CreateDirectory(dir);
+        var file = Path.Combine(dir, $"avatar_{p.Id}_{DateTime.UtcNow:yyyyMMddHHmmss}.png");
+        if (res.IsSuccessStatusCode) {
+            using var doc = JsonDocument.Parse(body);
+            foreach (var part in doc.RootElement.GetProperty("candidates")[0].GetProperty("content").GetProperty("parts").EnumerateArray()) {
+                if (part.TryGetProperty("inlineData", out var inline) && inline.TryGetProperty("data", out var b64)) {
+                    await File.WriteAllBytesAsync(file, Convert.FromBase64String(b64.GetString()!));
+                    return file;
+                }
             }
         }
-        throw new Exception("Model görsel verisi döndürmedi.");
+        string freeUrl = $"https://pollinations.ai{Uri.EscapeDataString(prompt)}?width=512&height=512&nologo=true&seed={Random.Shared.Next(1,99999)}";
+        var imgBytes = await _http.GetByteArrayAsync(freeUrl);
+        await File.WriteAllBytesAsync(file, imgBytes);
+        return file;
     }
 }
+

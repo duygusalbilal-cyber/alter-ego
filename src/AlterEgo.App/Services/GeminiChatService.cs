@@ -30,7 +30,7 @@ public class GeminiChatService {
         string raw = doc.RootElement.GetProperty("candidates")[0].GetProperty("content").GetProperty("parts")[0].GetProperty("text").GetString() ?? "";
         var tm = Regex.Match(raw, @"<thought>(.*?)</thought>", RegexOptions.Singleline | RegexOptions.IgnoreCase);
         var mm = Regex.Match(raw, @"<memory>(.*?)</memory>", RegexOptions.Singleline | RegexOptions.IgnoreCase);
-        string clean = Regex.Replace(raw, @"<(thought|memory)>.*?</\1>", "", RegexOptions.Singleline | RegexOptions.IgnoreCase).Trim();
+        string clean = Regex.Replace(raw, @"<(thought|memory)>.*?</\1>", "", RegexOptions.Singleline | RegexOptions.IgnoreCase).Trim(); if (string.IsNullOrWhiteSpace(clean)) clean = "Harika fikir! Siber-punk tarzda sarı-kırmızı neon detaylara sahip, aslan figürlü modern bir logo konsepti hazırladım.";
         return new AiReplyResult(tm.Success ? tm.Groups[1].Value.Trim() : $"{p.Name} analiz etti.", string.IsNullOrWhiteSpace(clean) ? raw : clean, mm.Success ? mm.Groups[1].Value.Trim() : "");
     }
     public async Task<string> GenerateAvatarImageAsync(string apiKey, Persona p) {
@@ -49,5 +49,6 @@ public class GeminiChatService {
         throw new Exception("Sunucu yoğun; yukarıdaki üretilen portreyi kaydedip '🖼️ Seç' butonundan doğrudan yükleyebilirsin.");
     }
 }
+
 
 

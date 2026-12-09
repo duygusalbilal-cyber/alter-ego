@@ -85,7 +85,7 @@ public partial class MainWindow : Window {
     }
 
     private void Slider_Changed(object s, RoutedPropertyChangedEventArgs<double> e) {
-        if (LblSlCre == null) return;
+        if (LblSlCre == null || LblSlEmp == null || LblSlInt == null || LblSlLoy == null) return;
         LblSlCre.Text = $"Yaratıcılık: %{(int)SlCre.Value}";
         LblSlEmp.Text = $"Empati: %{(int)SlEmp.Value}";
         LblSlInt.Text = $"Analitik Zekâ: %{(int)SlInt.Value}";
@@ -188,3 +188,4 @@ public partial class MainWindow : Window {
         } finally { BtnSend.IsEnabled = true; }
     }
 }
+

@@ -43,25 +43,19 @@
                             </UniformGrid>
                         </StackPanel>
 
-                        <!-- DINAMIK VEKTOR AVATAR & NEON AURA -->
+                        <!-- HOLOGRAFIK KARAKTER SAHNESI -->
                         <Grid VerticalAlignment="Center" HorizontalAlignment="Center">
-                            <Ellipse x:Name="AvatarAura" Width="250" Height="250" Stroke="#38BDF8" StrokeThickness="3" Opacity="0.75">
-                                <Ellipse.Fill>
-                                    <RadialGradientBrush>
-                                        <GradientStop Color="#3338BDF8" Offset="0"/>
-                                        <GradientStop Color="#00050811" Offset="1"/>
-                                    </RadialGradientBrush>
-                                </Ellipse.Fill>
-                            </Ellipse>
-                            <Canvas Width="220" Height="260">
-                                <Path x:Name="AvatarOutfit" Fill="#1E293B" Stroke="#38BDF8" StrokeThickness="2" Data="M 45,250 C 45,185 175,185 175,250 Z"/>
-                                <Ellipse x:Name="AvatarHairBack" Fill="#38BDF8" Width="136" Height="155" Canvas.Left="42" Canvas.Top="22"/>
-                                <Ellipse Fill="#F1C27D" Width="104" Height="124" Canvas.Left="58" Canvas.Top="44"/>
-                                <Path x:Name="AvatarHairFront" Fill="#38BDF8" Data="M 56,88 C 65,36 155,36 164,88 C 145,62 75,62 56,88 Z"/>
-                                <Ellipse x:Name="AvatarEyeLeft" Fill="#22D3EE" Width="16" Height="10" Canvas.Left="80" Canvas.Top="98"/>
-                                <Ellipse x:Name="AvatarEyeRight" Fill="#22D3EE" Width="16" Height="10" Canvas.Left="124" Canvas.Top="98"/>
-                                <Path Stroke="#991B1B" StrokeThickness="2.5" Data="M 98,136 Q 110,145 122,136"/>
-                            </Canvas>
+                            <Border x:Name="AvatarCardBorder" Width="250" Height="310" CornerRadius="16" BorderThickness="2" BorderBrush="#38BDF8" Background="#070D19">
+                                <Border.Effect>
+                                    <DropShadowEffect Color="#38BDF8" BlurRadius="24" ShadowDepth="0" Opacity="0.55"/>
+                                </Border.Effect>
+                                <Grid>
+                                    <Image x:Name="ImgCharacterPortrait" Source="pack://application:,,,/Assets/icon.png" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                    <Border VerticalAlignment="Bottom" Background="#CC050811" Padding="8,6" CornerRadius="0,0,14,14">
+                                        <Button Content="🖼️ Karakter Görseli Seç" Background="#1E293B" Foreground="#38BDF8" FontSize="11" Click="BtnPickAvatar_Click"/>
+                                    </Border>
+                                </Grid>
+                            </Border>
                         </Grid>
                     </DockPanel>
                 </Border>
@@ -189,3 +183,4 @@
         </Grid>
     </Grid>
 </Window>
+

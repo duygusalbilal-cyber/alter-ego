@@ -72,10 +72,13 @@ public partial class MainWindow : Window {
         LblStageName.Text = p.Name.ToUpperInvariant();
         LblStageRole.Text = p.RoleTitle;
         LblStageStats.Text = $"Yaratıcılık %{p.Creativity} • Empati %{p.Empathy} • Zekâ %{p.Intelligence}";
-        AvatarHairBack.Fill = AvatarHairFront.Fill = ToBrush(p.HairColor, "#38BDF8");
-        AvatarEyeLeft.Fill = AvatarEyeRight.Fill = ToBrush(p.EyeColor, "#22D3EE");
-        AvatarOutfit.Fill = ToBrush(p.OutfitColor, "#1E293B");
-        AvatarAura.Stroke = ToBrush(p.AuraColor, "#0284C7");
+        AvatarCardBorder.BorderBrush = ToBrush(p.AuraColor, "#38BDF8");
+        try {
+            if (!string.IsNullOrWhiteSpace(p.AvatarImagePath) && System.IO.File.Exists(p.AvatarImagePath))
+                ImgCharacterPortrait.Source = new System.Windows.Media.Imaging.BitmapImage(new Uri(p.AvatarImagePath));
+            else
+                ImgCharacterPortrait.Source = new System.Windows.Media.Imaging.BitmapImage(new Uri("pack://application:,,,/Assets/icon.png"));
+        } catch { }
 
         TxtEditName.Text = p.Name; TxtEditRole.Text = p.RoleTitle; TxtEditTone.Text = p.Tone;
         TxtEditPrompt.Text = p.SystemPrompt;
@@ -96,7 +99,7 @@ public partial class MainWindow : Window {
         Id = id, Name = TxtEditName.Text.Trim(), RoleTitle = TxtEditRole.Text.Trim(), Tone = TxtEditTone.Text.Trim(),
         SystemPrompt = TxtEditPrompt.Text.Trim(), Creativity = (int)SlCre.Value, Empathy = (int)SlEmp.Value,
         Intelligence = (int)SlInt.Value, Loyalty = (int)SlLoy.Value, HairColor = TxtHairHex.Text.Trim(),
-        EyeColor = TxtEyeHex.Text.Trim(), OutfitColor = TxtOutfitHex.Text.Trim(), AuraColor = TxtAuraHex.Text.Trim()
+        EyeColor = TxtEyeHex.Text.Trim(), OutfitColor = TxtOutfitHex.Text.Trim(), AuraColor = TxtAuraHex.Text.Trim(), AvatarImagePath = _active?.AvatarImagePath ?? ""
     };
 
     private void BtnSaveStudio_Click(object s, RoutedEventArgs e) {
@@ -133,6 +136,16 @@ public partial class MainWindow : Window {
             if (!string.IsNullOrWhiteSpace(lastAi.InnerMonologue)) TxtInnerMonologue.Text = lastAi.InnerMonologue;
         }
         ChatScroll.ScrollToEnd();
+    }
+
+    private void BtnPickAvatar_Click(object s, RoutedEventArgs e) {
+        if (_active == null) return;
+        var dlg = new Microsoft.Win32.OpenFileDialog { Filter = "Resim Dosyaları|*.png;*.jpg;*.jpeg;*.webp;*.bmp" };
+        if (dlg.ShowDialog() == true) {
+            _active.AvatarImagePath = dlg.FileName;
+            _repo.UpdatePersona(_active);
+            ApplyPersona(_active);
+        }
     }
 
     private void BtnSaveKey_Click(object s, RoutedEventArgs e) {
@@ -188,4 +201,5 @@ public partial class MainWindow : Window {
         } finally { BtnSend.IsEnabled = true; }
     }
 }
+
 

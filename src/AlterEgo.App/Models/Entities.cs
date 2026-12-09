@@ -14,6 +14,7 @@ public class Persona {
     public string OutfitColor { get; set; } = "#1E293B";
     public string AuraColor { get; set; } = "#0284C7";
     public string AvatarStyle { get; set; } = "Cyber";
+    public string AvatarImagePath { get; set; } = "";
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }
 public class ChatMessage {

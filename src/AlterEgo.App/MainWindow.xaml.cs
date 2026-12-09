@@ -1,12 +1,16 @@
 ﻿using System.Diagnostics;
+using System.IO;
+using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using System.Windows.Media.Imaging;
 using AlterEgo.App.Data;
 using AlterEgo.App.Models;
 using AlterEgo.App.Services;
+using Microsoft.Win32;
 
 namespace AlterEgo.App;
 public partial class MainWindow : Window {
@@ -45,12 +49,7 @@ public partial class MainWindow : Window {
     private void NavSettings_Click(object s, RoutedEventArgs e) => SwitchView(ViewSettings);
 
     private void UpdateKeyStatus() =>
-        LblKeyStatus.Text = _settings.HasApiKey() ? "Durum: API Anahtarı Şifreli Kayıtlı" : "Durum: API Anahtarı Girilmedi";
-
-    private static Brush ToBrush(string hex, string fallback) {
-        try { return (SolidColorBrush)new BrushConverter().ConvertFromString(hex)!; }
-        catch { return (SolidColorBrush)new BrushConverter().ConvertFromString(fallback)!; }
-    }
+        LblKeyStatus.Text = _settings.HasApiKey() ? "Durum: API Anahtarı Şifreli Kayıtlı (Çevrimiçi AI Aktif)" : "Durum: Çevrimdışı Mod (API Anahtarı Girilmedi)";
 
     private void LoadPersonas(int? selectId = null) {
         var list = _repo.GetAllPersonas();
@@ -60,30 +59,25 @@ public partial class MainWindow : Window {
             CmbQuickPersona.SelectedItem = selectId.HasValue ? list.FirstOrDefault(x => x.Id == selectId.Value) ?? list[0] : list[0];
     }
 
-    private void CmbQuickPersona_SelectionChanged(object s, SelectionChangedEventArgs e) {
-        if (CmbQuickPersona.SelectedItem is Persona p) ApplyPersona(p);
-    }
-    private void LstGallery_SelectionChanged(object s, SelectionChangedEventArgs e) {
-        if (LstGallery.SelectedItem is Persona p) { CmbQuickPersona.SelectedItem = p; SwitchView(ViewChat); }
-    }
+    private void CmbQuickPersona_SelectionChanged(object s, SelectionChangedEventArgs e) { if (CmbQuickPersona.SelectedItem is Persona p) ApplyPersona(p); }
+    private void LstGallery_SelectionChanged(object s, SelectionChangedEventArgs e) { if (LstGallery.SelectedItem is Persona p) { CmbQuickPersona.SelectedItem = p; SwitchView(ViewChat); } }
 
     private void ApplyPersona(Persona p) {
         _active = p;
         LblStageName.Text = p.Name.ToUpperInvariant();
-        LblStageRole.Text = p.RoleTitle;
+        LblStageRole.Text = $"{p.RoleTitle} ({p.AgeRange})";
         LblStageStats.Text = $"Yaratıcılık %{p.Creativity} • Empati %{p.Empathy} • Zekâ %{p.Intelligence}";
-        AvatarCardBorder.BorderBrush = ToBrush(p.AuraColor, "#38BDF8");
+        TxtBioSummary.Text = $"Tarz: {p.Tone}\nİlgi: {p.Interests}\nHikâye: {p.Backstory}";
+        ChkAllowMemory.IsChecked = p.AllowMemory;
         try {
-            if (!string.IsNullOrWhiteSpace(p.AvatarImagePath) && System.IO.File.Exists(p.AvatarImagePath))
-                ImgCharacterPortrait.Source = new System.Windows.Media.Imaging.BitmapImage(new Uri(p.AvatarImagePath));
-            else
-                ImgCharacterPortrait.Source = new System.Windows.Media.Imaging.BitmapImage(new Uri("pack://application:,,,/Assets/icon.png"));
+            var uri = (!string.IsNullOrWhiteSpace(p.AvatarImagePath) && File.Exists(p.AvatarImagePath))
+                ? new Uri(p.AvatarImagePath) : new Uri("pack://application:,,,/Assets/icon.png");
+            ImgCharacterPortrait.Source = new BitmapImage(uri);
         } catch { }
-
-        TxtEditName.Text = p.Name; TxtEditRole.Text = p.RoleTitle; TxtEditTone.Text = p.Tone;
-        TxtEditPrompt.Text = p.SystemPrompt;
+        TxtEditName.Text = p.Name; TxtEditAge.Text = p.AgeRange; TxtEditRole.Text = p.RoleTitle; TxtEditTone.Text = p.Tone;
+        TxtEditInterests.Text = p.Interests; TxtEditAppearance.Text = p.Appearance; TxtEditOutfit.Text = p.Outfit;
+        TxtEditBackstory.Text = p.Backstory; TxtEditPrompt.Text = p.SystemPrompt;
         SlCre.Value = p.Creativity; SlEmp.Value = p.Empathy; SlInt.Value = p.Intelligence; SlLoy.Value = p.Loyalty;
-        TxtHairHex.Text = p.HairColor; TxtEyeHex.Text = p.EyeColor; TxtOutfitHex.Text = p.OutfitColor; TxtAuraHex.Text = p.AuraColor;
         RefreshChatAndMemory();
     }
 
@@ -96,110 +90,75 @@ public partial class MainWindow : Window {
     }
 
     private Persona ReadStudioForm(int id = 0) => new() {
-        Id = id, Name = TxtEditName.Text.Trim(), RoleTitle = TxtEditRole.Text.Trim(), Tone = TxtEditTone.Text.Trim(),
-        SystemPrompt = TxtEditPrompt.Text.Trim(), Creativity = (int)SlCre.Value, Empathy = (int)SlEmp.Value,
-        Intelligence = (int)SlInt.Value, Loyalty = (int)SlLoy.Value, HairColor = TxtHairHex.Text.Trim(),
-        EyeColor = TxtEyeHex.Text.Trim(), OutfitColor = TxtOutfitHex.Text.Trim(), AuraColor = TxtAuraHex.Text.Trim(), AvatarImagePath = _active?.AvatarImagePath ?? ""
+        Id = id, Name = TxtEditName.Text.Trim(), AgeRange = TxtEditAge.Text.Trim(), RoleTitle = TxtEditRole.Text.Trim(),
+        Tone = TxtEditTone.Text.Trim(), Interests = TxtEditInterests.Text.Trim(), Appearance = TxtEditAppearance.Text.Trim(),
+        Outfit = TxtEditOutfit.Text.Trim(), Backstory = TxtEditBackstory.Text.Trim(), SystemPrompt = TxtEditPrompt.Text.Trim(),
+        Creativity = (int)SlCre.Value, Empathy = (int)SlEmp.Value, Intelligence = (int)SlInt.Value, Loyalty = (int)SlLoy.Value,
+        AllowMemory = _active?.AllowMemory ?? true, AvatarImagePath = _active?.AvatarImagePath ?? ""
     };
+    private void BtnSaveStudio_Click(object s, RoutedEventArgs e) { if (_active == null) return; var u = ReadStudioForm(_active.Id); _repo.UpdatePersona(u); LoadPersonas(u.Id); SwitchView(ViewChat); }
+    private void BtnCreateNewStudio_Click(object s, RoutedEventArgs e) { var c = ReadStudioForm(); if (string.IsNullOrWhiteSpace(c.Name)) return; int id = _repo.AddPersona(c); LoadPersonas(id); SwitchView(ViewChat); }
+    private void BtnDeleteStudio_Click(object s, RoutedEventArgs e) { if (_active == null || CmbQuickPersona.Items.Count <= 1) return; _repo.DeletePersona(_active.Id); LoadPersonas(); SwitchView(ViewChat); }
+    private void ChkAllowMemory_Changed(object s, RoutedEventArgs e) { if (_active == null) return; _active.AllowMemory = ChkAllowMemory.IsChecked == true; _repo.UpdatePersona(_active); }
 
-    private void BtnSaveStudio_Click(object s, RoutedEventArgs e) {
+    private void BtnPickAvatar_Click(object s, RoutedEventArgs e) {
         if (_active == null) return;
-        var updated = ReadStudioForm(_active.Id);
-        _repo.UpdatePersona(updated);
-        LoadPersonas(updated.Id);
-        SwitchView(ViewChat);
+        var dlg = new OpenFileDialog { Filter = "Resim Dosyaları|*.png;*.jpg;*.jpeg;*.webp;*.bmp" };
+        if (dlg.ShowDialog() == true) { _active.AvatarImagePath = dlg.FileName; _repo.UpdatePersona(_active); ApplyPersona(_active); }
     }
 
-    private void BtnCreateNewStudio_Click(object s, RoutedEventArgs e) {
-        var created = ReadStudioForm();
-        if (string.IsNullOrWhiteSpace(created.Name)) return;
-        int id = _repo.AddPersona(created);
-        LoadPersonas(id);
-        SwitchView(ViewChat);
+    private async void BtnGenerateAvatar_Click(object s, RoutedEventArgs e) {
+        if (_active == null) return;
+        BtnGenAvatar.IsEnabled = false;
+        try {
+            string path = await _ai.GenerateAvatarImageAsync(_settings.LoadApiKey() ?? "", _active);
+            _active.AvatarImagePath = path; _repo.UpdatePersona(_active); ApplyPersona(_active);
+        } catch (Exception ex) { MessageBox.Show(ex.Message, "AI Görsel Üretimi", MessageBoxButton.OK, MessageBoxImage.Information); }
+        finally { BtnGenAvatar.IsEnabled = true; }
     }
 
-    private void BtnDeleteStudio_Click(object s, RoutedEventArgs e) {
-        if (_active == null || CmbQuickPersona.Items.Count <= 1) return;
-        _repo.DeletePersona(_active.Id);
-        LoadPersonas();
-        SwitchView(ViewChat);
+    private void BtnExportPersona_Click(object s, RoutedEventArgs e) {
+        if (_active == null) return;
+        var dlg = new SaveFileDialog { FileName = $"{_active.Name}_AlterEgo.json", Filter = "JSON Dosyası|*.json" };
+        if (dlg.ShowDialog() == true) { File.WriteAllText(dlg.FileName, JsonSerializer.Serialize(_active, new JsonSerializerOptions { WriteIndented = true })); MessageBox.Show("Karakter topluluk paylaşımı için dışa aktarıldı!", "Alter Ego"); }
+    }
+
+    private void BtnImportPersona_Click(object s, RoutedEventArgs e) {
+        var dlg = new OpenFileDialog { Filter = "JSON Dosyası|*.json" };
+        if (dlg.ShowDialog() == true) {
+            var p = JsonSerializer.Deserialize<Persona>(File.ReadAllText(dlg.FileName));
+            if (p != null) { p.Id = 0; p.AvatarImagePath = ""; int id = _repo.AddPersona(p); LoadPersonas(id); SwitchView(ViewChat); }
+        }
     }
 
     private void RefreshChatAndMemory() {
         if (_active == null) return;
         var msgs = _repo.GetMessages(_active.Id);
-        ChatList.ItemsSource = msgs;
-        LstMemories.ItemsSource = _repo.GetMemories(_active.Id);
+        ChatList.ItemsSource = msgs; LstMemories.ItemsSource = _repo.GetMemories(_active.Id);
         var lastAi = msgs.LastOrDefault(m => m.Sender == "assistant");
-        if (lastAi != null) {
-            _lastReply = lastAi.Content;
-            if (!string.IsNullOrWhiteSpace(lastAi.InnerMonologue)) TxtInnerMonologue.Text = lastAi.InnerMonologue;
-        }
+        if (lastAi != null) { _lastReply = lastAi.Content; if (!string.IsNullOrWhiteSpace(lastAi.InnerMonologue)) TxtInnerMonologue.Text = lastAi.InnerMonologue; }
         ChatScroll.ScrollToEnd();
     }
 
-    private void BtnPickAvatar_Click(object s, RoutedEventArgs e) {
-        if (_active == null) return;
-        var dlg = new Microsoft.Win32.OpenFileDialog { Filter = "Resim Dosyaları|*.png;*.jpg;*.jpeg;*.webp;*.bmp" };
-        if (dlg.ShowDialog() == true) {
-            _active.AvatarImagePath = dlg.FileName;
-            _repo.UpdatePersona(_active);
-            ApplyPersona(_active);
-        }
-    }
-
-    private void BtnSaveKey_Click(object s, RoutedEventArgs e) {
-        _settings.SaveApiKey(PwdApiKey.Password);
-        PwdApiKey.Clear();
-        UpdateKeyStatus();
-        MessageBox.Show("API anahtarı Windows DPAPI ile şifrelendi.", "Alter Ego");
-    }
-
-    private void BtnAddMemory_Click(object s, RoutedEventArgs e) {
-        if (_active == null || string.IsNullOrWhiteSpace(TxtNewMemory.Text)) return;
-        _repo.AddMemoryFact(_active.Id, TxtNewMemory.Text);
-        TxtNewMemory.Clear();
-        RefreshChatAndMemory();
-    }
-
-    private void BtnDeleteMemory_Click(object s, RoutedEventArgs e) {
-        if (LstMemories.SelectedItem is MemoryFact m) { _repo.DeleteMemory(m.Id); RefreshChatAndMemory(); }
-    }
-
-    private void BtnClearChat_Click(object s, RoutedEventArgs e) {
-        if (_active == null) return;
-        _repo.ClearMessages(_active.Id);
-        RefreshChatAndMemory();
-    }
-
-    private void BtnSpeakLast_Click(object s, RoutedEventArgs e) {
-        if (string.IsNullOrWhiteSpace(_lastReply)) return;
-        string clean = _lastReply.Replace("\"", " ").Replace("'", " ").Replace("\r", " ").Replace("\n", " ");
-        Process.Start(new ProcessStartInfo("powershell", $"-NoProfile -Command \"Add-Type -AssemblyName System.Speech; (New-Object System.Speech.Synthesis.SpeechSynthesizer).Speak('{clean}')\"") { CreateNoWindow = true, UseShellExecute = false });
-    }
-
-    private void TxtMessage_KeyDown(object s, KeyEventArgs e) {
-        if (e.Key == Key.Enter && Keyboard.Modifiers == ModifierKeys.None) { e.Handled = true; BtnSend_Click(s, e); }
-    }
+    private void BtnSaveKey_Click(object s, RoutedEventArgs e) { _settings.SaveApiKey(PwdApiKey.Password); PwdApiKey.Clear(); UpdateKeyStatus(); MessageBox.Show("API anahtarı Windows DPAPI ile şifrelendi.", "Alter Ego"); }
+    private void BtnAddMemory_Click(object s, RoutedEventArgs e) { if (_active == null || string.IsNullOrWhiteSpace(TxtNewMemory.Text)) return; _repo.AddMemoryFact(_active.Id, TxtNewMemory.Text); TxtNewMemory.Clear(); RefreshChatAndMemory(); }
+    private void BtnDeleteMemory_Click(object s, RoutedEventArgs e) { if (LstMemories.SelectedItem is MemoryFact m) { _repo.DeleteMemory(m.Id); RefreshChatAndMemory(); } }
+    private void BtnClearChat_Click(object s, RoutedEventArgs e) { if (_active == null) return; _repo.ClearMessages(_active.Id); RefreshChatAndMemory(); }
+    private void BtnSpeakLast_Click(object s, RoutedEventArgs e) { if (string.IsNullOrWhiteSpace(_lastReply)) return; string clean = _lastReply.Replace("\"", " ").Replace("'", " ").Replace("\r", " ").Replace("\n", " "); Process.Start(new ProcessStartInfo("powershell", $"-NoProfile -Command \"Add-Type -AssemblyName System.Speech; (New-Object System.Speech.Synthesis.SpeechSynthesizer).Speak('{clean}')\"") { CreateNoWindow = true, UseShellExecute = false }); }
+    private void TxtMessage_KeyDown(object s, KeyEventArgs e) { if (e.Key == Key.Enter && Keyboard.Modifiers == ModifierKeys.None) { e.Handled = true; BtnSend_Click(s, e); } }
 
     private async void BtnSend_Click(object s, RoutedEventArgs e) {
         if (_active == null || string.IsNullOrWhiteSpace(TxtMessage.Text)) return;
-        string prompt = TxtMessage.Text.Trim();
-        TxtMessage.Clear();
-        BtnSend.IsEnabled = false;
+        string prompt = TxtMessage.Text.Trim(); TxtMessage.Clear(); BtnSend.IsEnabled = false;
         try {
-            var history = _repo.GetMessages(_active.Id);
-            var mems = _repo.GetMemories(_active.Id);
-            _repo.AddMessage(new ChatMessage { PersonaId = _active.Id, Sender = "user", Content = prompt });
-            RefreshChatAndMemory();
+            var history = _repo.GetMessages(_active.Id); var mems = _repo.GetMemories(_active.Id);
+            _repo.AddMessage(new ChatMessage { PersonaId = _active.Id, Sender = "user", Content = prompt }); RefreshChatAndMemory();
             var res = await _ai.SendMessageAsync(_settings.LoadApiKey() ?? "", _active, mems, history, prompt);
             TxtInnerMonologue.Text = res.Thinking;
+            if (_active.AllowMemory && !string.IsNullOrWhiteSpace(res.SuggestedMemory)) _repo.AddMemoryFact(_active.Id, res.SuggestedMemory);
             _repo.AddMessage(new ChatMessage { PersonaId = _active.Id, Sender = "assistant", Content = res.Reply, InnerMonologue = res.Thinking });
             RefreshChatAndMemory();
-        } catch (Exception ex) {
-            MessageBox.Show(ex.Message, "Hata", MessageBoxButton.OK, MessageBoxImage.Warning);
-        } finally { BtnSend.IsEnabled = true; }
+        } catch (Exception ex) { MessageBox.Show(ex.Message, "Bilgi", MessageBoxButton.OK, MessageBoxImage.Information); }
+        finally { BtnSend.IsEnabled = true; }
     }
 }
-
-

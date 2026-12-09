@@ -2,18 +2,24 @@
 public class Persona {
     public int Id { get; set; }
     public string Name { get; set; } = "";
+    public string AgeRange { get; set; } = "22-26";
     public string RoleTitle { get; set; } = "";
+    public string Appearance { get; set; } = "Neon siber zırh, parlak menekşe gözler";
+    public string Outfit { get; set; } = "Koyu Mor Holografik Ceket";
+    public string Interests { get; set; } = "Yapay zekâ, bilim kurgu, siber güvenlik";
+    public string Backstory { get; set; } = "Dijital evrende kullanıcıya rehberlik etmek için tasarlanmış gelişmiş yapay zekâ.";
     public string SystemPrompt { get; set; } = "";
-    public string Tone { get; set; } = "Analitik";
-    public int Creativity { get; set; } = 75;
-    public int Empathy { get; set; } = 80;
-    public int Intelligence { get; set; } = 90;
-    public int Loyalty { get; set; } = 85;
-    public string HairColor { get; set; } = "#38BDF8";
-    public string EyeColor { get; set; } = "#22D3EE";
-    public string OutfitColor { get; set; } = "#1E293B";
-    public string AuraColor { get; set; } = "#0284C7";
-    public string AvatarStyle { get; set; } = "Cyber";
+    public string Tone { get; set; } = "Doğal, Zeki ve Esprili";
+    public int Creativity { get; set; } = 82;
+    public int Empathy { get; set; } = 85;
+    public int Intelligence { get; set; } = 92;
+    public int Loyalty { get; set; } = 90;
+    public bool AllowMemory { get; set; } = true;
+    public string HairColor { get; set; } = "#A855F7";
+    public string EyeColor { get; set; } = "#38BDF8";
+    public string OutfitColor { get; set; } = "#1E1B4B";
+    public string AuraColor { get; set; } = "#9333EA";
+    public string AvatarStyle { get; set; } = "CyberViolet";
     public string AvatarImagePath { get; set; } = "";
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }

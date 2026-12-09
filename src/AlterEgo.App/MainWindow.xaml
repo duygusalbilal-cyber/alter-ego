@@ -80,7 +80,35 @@
 
 
 
-            <Border x:Name="ViewGallery" Grid.Column="1" Visibility="Collapsed" Background="#CC0F0A1E" BorderBrush="#6D28D9" BorderThickness="1" CornerRadius="16" Padding="14">
+                            <Border Grid.Column="2" Background="#CC0F0A1E" BorderBrush="#4C1D95" BorderThickness="1" CornerRadius="16" Padding="10" Margin="10,0,0,0">
+                    <DockPanel>
+                        <Border DockPanel.Dock="Top" Background="#16102B" BorderBrush="#7E22CE" BorderThickness="1" CornerRadius="8" Padding="8" Margin="0,0,0,6"><StackPanel><TextBlock Text="📋 PROFİL &amp; HİKÂYE" FontWeight="Bold" Foreground="#C084FC" FontSize="11"/><TextBlock x:Name="TxtBioSummary" TextWrapping="Wrap" Foreground="#E2E8F0" FontSize="11" MaxHeight="80"/></StackPanel></Border>
+                        <Border DockPanel.Dock="Top" Background="#16102B" BorderBrush="#0284C7" BorderThickness="1" CornerRadius="8" Padding="8" Margin="0,0,0,6"><StackPanel><TextBlock Text="🧠 İÇ DÜŞÜNCE" FontWeight="Bold" Foreground="#38BDF8" FontSize="11"/><TextBlock x:Name="TxtInnerMonologue" Text="..." TextWrapping="Wrap" Foreground="#CBD5E1" FontSize="11" Height="55"/></StackPanel></Border>
+                        <DockPanel DockPanel.Dock="Top" Margin="0,2,0,4"><TextBlock Text="📌 HAFIZA" FontWeight="Bold" Foreground="#38BDF8"/><CheckBox x:Name="ChkAllowMemory" DockPanel.Dock="Right" Content="Oto-Kayıt" Foreground="#C084FC" IsChecked="True" Checked="ChkAllowMemory_Changed" Unchecked="ChkAllowMemory_Changed"/></DockPanel>
+                        <StackPanel DockPanel.Dock="Bottom" Margin="0,6,0,0"><TextBox x:Name="TxtNewMemory" Background="#070510" Margin="0,0,0,4"/><UniformGrid Columns="2"><Button Content="+ Ekle" Background="#7E22CE" Click="BtnAddMemory_Click" Margin="0,0,4,0"/><Button Content="Sil" Background="#DC2626" Click="BtnDeleteMemory_Click"/></UniformGrid></StackPanel>
+                        <ListBox x:Name="LstMemories" Background="#070510" Foreground="#F8FAFC" BorderThickness="0" DisplayMemberPath="Fact"/>
+                    </DockPanel>
+                </Border>
+            </Grid>
+            <Border x:Name="ViewStudio" Grid.Column="1" Visibility="Collapsed" Background="#CC0F0A1E" BorderBrush="#6D28D9" BorderThickness="1" CornerRadius="16" Padding="14">
+                <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                        <UniformGrid Columns="2"><StackPanel Margin="0,0,4,0"><TextBlock Text="İsim"/><TextBox x:Name="TxtEditName"/></StackPanel><StackPanel><TextBlock Text="Yaş"/><TextBox x:Name="TxtEditAge"/></StackPanel></UniformGrid>
+                        <TextBlock Text="Rol"/><TextBox x:Name="TxtEditRole"/><TextBlock Text="Tarz"/><TextBox x:Name="TxtEditTone"/><TextBlock Text="İlgi Alanları"/><TextBox x:Name="TxtEditInterests"/>
+                        <TextBlock x:Name="LblSlCre" Text="Yaratıcılık"/><Slider x:Name="SlCre" Minimum="0" Maximum="100" Value="80" ValueChanged="Slider_Changed"/>
+                        <TextBlock x:Name="LblSlEmp" Text="Empati"/><Slider x:Name="SlEmp" Minimum="0" Maximum="100" Value="85" ValueChanged="Slider_Changed"/>
+                        <TextBlock x:Name="LblSlInt" Text="Zekâ"/><Slider x:Name="SlInt" Minimum="0" Maximum="100" Value="90" ValueChanged="Slider_Changed"/>
+                        <TextBlock x:Name="LblSlLoy" Text="Sadakat"/><Slider x:Name="SlLoy" Minimum="0" Maximum="100" Value="90" ValueChanged="Slider_Changed"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Margin="10,0,0,0">
+                        <TextBlock Text="Görünüm"/><TextBox x:Name="TxtEditAppearance"/><TextBlock Text="Kıyafet"/><TextBox x:Name="TxtEditOutfit"/>
+                        <TextBlock Text="Hikâye"/><TextBox x:Name="TxtEditBackstory" Height="65" TextWrapping="Wrap" AcceptsReturn="True"/>
+                        <TextBlock Text="Sistem Talimatı"/><TextBox x:Name="TxtEditPrompt" Height="55" TextWrapping="Wrap" AcceptsReturn="True" Margin="0,0,0,8"/>
+                        <UniformGrid Columns="3"><Button Content="💾 Kaydet" Background="#16A34A" Margin="0,0,4,0" Click="BtnSaveStudio_Click"/><Button Content="+ Oluştur" Background="#7E22CE" Margin="0,0,4,0" Click="BtnCreateNewStudio_Click"/><Button Content="🗑️ Sil" Background="#DC2626" Click="BtnDeleteStudio_Click"/></UniformGrid>
+                    </StackPanel>
+                </Grid>
+            </Border>
+<Border x:Name="ViewGallery" Grid.Column="1" Visibility="Collapsed" Background="#CC0F0A1E" BorderBrush="#6D28D9" BorderThickness="1" CornerRadius="16" Padding="14">
                 <DockPanel>
                     <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10"><TextBlock Text="🌐 TOPLULUK &amp; KARAKTER PAYLAŞIMI" FontSize="15" FontWeight="Bold" Foreground="#C084FC"/><StackPanel DockPanel.Dock="Right" Orientation="Horizontal"><Button Content="📤 Paylaş (.json)" Background="#7E22CE" Margin="0,0,6,0" Click="BtnExportPersona_Click"/><Button Content="📥 İçe Aktar" Background="#0284C7" Click="BtnImportPersona_Click"/></StackPanel></DockPanel>
                     <ListBox x:Name="LstGallery" Background="Transparent" BorderThickness="0" SelectionChanged="LstGallery_SelectionChanged"><ListBox.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ListBox.ItemsPanel><ListBox.ItemTemplate><DataTemplate><Border Width="260" Background="#16102B" BorderBrush="#A855F7" BorderThickness="1" CornerRadius="12" Padding="10" Margin="6"><StackPanel><TextBlock Text="{Binding Name}" FontSize="16" FontWeight="Bold" Foreground="#C084FC"/><TextBlock Text="{Binding RoleTitle}" FontSize="12" Foreground="#38BDF8"/><TextBlock Text="{Binding Backstory}" FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" MaxHeight="44"/></StackPanel></Border></DataTemplate></ListBox.ItemTemplate></ListBox>
@@ -99,4 +127,5 @@
     </Grid>
     </Grid>
 </Window>
+
 

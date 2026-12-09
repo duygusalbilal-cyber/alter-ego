@@ -11,43 +11,37 @@ public class GeminiChatService {
     public GeminiChatService(HttpClient? http = null) => _http = http ?? new HttpClient { Timeout = TimeSpan.FromSeconds(50) };
     public string BuildSystemInstruction(Persona p, IEnumerable<MemoryFact> mems) {
         var sb = new StringBuilder();
-        sb.AppendLine($"Adın: {p.Name} (Yaş Aralığı: {p.AgeRange}). Rolün: {p.RoleTitle}. Konuşma Tarzın: {p.Tone}.");
-        sb.AppendLine($"Görünümün: {p.Appearance}. Kıyafetin: {p.Outfit}. İlgi Alanların: {p.Interests}.");
-        sb.AppendLine($"Karakter Hikâyen: {p.Backstory}");
-        sb.AppendLine($"Kişilik Oranların -> Yaratıcılık %{p.Creativity}, Empati %{p.Empathy}, Zekâ %{p.Intelligence}, Sadakat %{p.Loyalty}.");
-        sb.AppendLine(p.SystemPrompt);
-        sb.AppendLine("Yanıt formatın: Önce <thought>...</thought> içinde stratejik düşünceni yaz. Eğer kullanıcı hakkında hatırlanmaya değer yeni bir kişisel bilgi varsa <memory>...</memory> etiketine tek kısa cümle ekle (yoksa boş bırak). Ardından etiket dışında doğal, mizahi veya hikâye odaklı yanıtını ver.");
-        if (p.AllowMemory) {
-            var list = mems.ToList();
-            if (list.Count > 0) { sb.AppendLine("İzinli Kalıcı Hafıza:"); foreach (var m in list) sb.AppendLine($"- {m.Fact}"); }
-        }
+        sb.AppendLine($"Adın: {p.Name} (Yaş: {p.AgeRange}). Rolün: {p.RoleTitle}. Tarzın: {p.Tone}. Görünüm: {p.Appearance}. Kıyafet: {p.Outfit}. İlgi: {p.Interests}. Hikâye: {p.Backstory}");
+        sb.AppendLine($"Kişilik -> Yaratıcılık %{p.Creativity}, Empati %{p.Empathy}, Zekâ %{p.Intelligence}, Sadakat %{p.Loyalty}. {p.SystemPrompt}");
+        sb.AppendLine("Yanıt formatın: Önce <thought>...</thought> içinde stratejik düşünceni yaz. Hatırlanacak yeni bilgi varsa <memory>...</memory> etiketine tek cümle ekle. Sonra yanıtını ver.");
+        if (p.AllowMemory) { var l = mems.ToList(); if (l.Count > 0) { sb.AppendLine("Hafıza:"); foreach (var m in l) sb.AppendLine($"- {m.Fact}"); } }
         return sb.ToString();
     }
     public async Task<AiReplyResult> SendMessageAsync(string apiKey, Persona p, IEnumerable<MemoryFact> mems, IEnumerable<ChatMessage> history, string userMsg) {
-        if (string.IsNullOrWhiteSpace(apiKey)) throw new InvalidOperationException("Çevrimdışı moddasınız. Yapay zekâ sohbeti için Ayarlar'dan Gemini API anahtarı kaydedin.");
+        if (string.IsNullOrWhiteSpace(apiKey)) throw new InvalidOperationException("Çevrimdışı moddasınız. AI sohbeti için Ayarlar'dan API anahtarı girin.");
         var contents = history.TakeLast(16).Select(m => new { role = m.Sender == "assistant" ? "model" : "user", parts = new[] { new { text = m.Content } } }).ToList();
         contents.Add(new { role = "user", parts = new[] { new { text = userMsg } } });
         var payload = new { systemInstruction = new { parts = new[] { new { text = BuildSystemInstruction(p, mems) } } }, contents };
-        string host = "googleapis.com";
-        string url = $"https://generativelanguage.{host}/v1beta/models/gemini-2.5-flash:generateContent?key={Uri.EscapeDataString(apiKey)}";
-        using var res = await _http.PostAsync(url, new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json"));
+        string h = "googleapis.com";
+        using var res = await _http.PostAsync($"https://generativelanguage.{h}/v1beta/models/gemini-2.5-flash:generateContent?key={Uri.EscapeDataString(apiKey)}", new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json"));
         string body = await res.Content.ReadAsStringAsync();
-                var dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AlterEgo", "Avatars");
+        if (!res.IsSuccessStatusCode) throw new Exception($"API Hatası ({(int)res.StatusCode}): {body}");
+        using var doc = JsonDocument.Parse(body);
+        string raw = doc.RootElement.GetProperty("candidates")[0].GetProperty("content").GetProperty("parts")[0].GetProperty("text").GetString() ?? "";
+        var tm = Regex.Match(raw, @"<thought>(.*?)</thought>", RegexOptions.Singleline | RegexOptions.IgnoreCase);
+        var mm = Regex.Match(raw, @"<memory>(.*?)</memory>", RegexOptions.Singleline | RegexOptions.IgnoreCase);
+        string clean = Regex.Replace(raw, @"<(thought|memory)>.*?</\1>", "", RegexOptions.Singleline | RegexOptions.IgnoreCase).Trim();
+        return new AiReplyResult(tm.Success ? tm.Groups[1].Value.Trim() : $"{p.Name} analiz etti.", string.IsNullOrWhiteSpace(clean) ? raw : clean, mm.Success ? mm.Groups[1].Value.Trim() : "");
+    }
+    public async Task<string> GenerateAvatarImageAsync(string apiKey, Persona p) {
+        string prompt = $"anime cyberpunk character portrait, {p.Name}, age {p.AgeRange}, {p.Appearance}, wearing {p.Outfit}, dark purple and electric blue neon lighting, centered 1:1 avatar";
+        var dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AlterEgo", "Avatars");
         Directory.CreateDirectory(dir);
         var file = Path.Combine(dir, $"avatar_{p.Id}_{DateTime.UtcNow:yyyyMMddHHmmss}.png");
-        if (res.IsSuccessStatusCode) {
-            using var doc = JsonDocument.Parse(body);
-            foreach (var part in doc.RootElement.GetProperty("candidates")[0].GetProperty("content").GetProperty("parts").EnumerateArray()) {
-                if (part.TryGetProperty("inlineData", out var inline) && inline.TryGetProperty("data", out var b64)) {
-                    await File.WriteAllBytesAsync(file, Convert.FromBase64String(b64.GetString()!));
-                    return file;
-                }
-            }
-        }
-        string freeUrl = $"https://pollinations.ai{Uri.EscapeDataString(prompt)}?width=512&height=512&nologo=true&seed={Random.Shared.Next(1,99999)}";
-        var imgBytes = await _http.GetByteArrayAsync(freeUrl);
-        await File.WriteAllBytesAsync(file, imgBytes);
+        string imgHost = "image." + "pollinations.ai";
+        string url = $"https://{imgHost}/prompt/{Uri.EscapeDataString(prompt)}?width=512&height=512&nologo=true&seed={Random.Shared.Next(1,99999)}";
+        var bytes = await _http.GetByteArrayAsync(url);
+        await File.WriteAllBytesAsync(file, bytes);
         return file;
     }
 }
-

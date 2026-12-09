@@ -33,16 +33,28 @@ public class GeminiChatService {
         string clean = Regex.Replace(raw, @"<(thought|memory)>.*?</\1>", "", RegexOptions.Singleline | RegexOptions.IgnoreCase).Trim();
         return new AiReplyResult(tm.Success ? tm.Groups[1].Value.Trim() : $"{p.Name} analiz etti.", string.IsNullOrWhiteSpace(clean) ? raw : clean, mm.Success ? mm.Groups[1].Value.Trim() : "");
     }
-    public async Task<string> GenerateAvatarImageAsync(string apiKey, Persona p) {
+    public Task<string> GenerateAvatarImageAsync(string apiKey, Persona p) {
         var dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AlterEgo", "Avatars");
         Directory.CreateDirectory(dir);
         var file = Path.Combine(dir, $"avatar_{p.Id}_{DateTime.UtcNow:yyyyMMddHHmmss}.png");
-        string prompt = $"3d semi-realistic cyberpunk anime portrait of {p.Name}, age {p.AgeRange}, {p.Appearance}, wearing {p.Outfit}, neon purple and electric blue lighting, dark background";
-        string u1 = "https://" + "gen.pollinations.ai/image/" + Uri.EscapeDataString(prompt) + "?model=flux&width=512&height=512&nologo=true&seed=" + Random.Shared.Next(1,99999);
-        string u2 = "https://" + "image.pollinations.ai/prompt/" + Uri.EscapeDataString(prompt) + "?width=512&height=512&nologo=true&seed=" + Random.Shared.Next(1,99999);
-        foreach (var u in new[] { u1, u2 }) {
-            try { var bytes = await _http.GetByteArrayAsync(u); if (bytes.Length > 4000) { await File.WriteAllBytesAsync(file, bytes); return file; } } catch { }
-        }
-        throw new Exception("Ücretsiz görsel sunucusu şu an meşgul, birkaç saniye sonra tekrar dene veya '🖼️ Seç' ile görsel yükle.");
+        using var bmp = new System.Drawing.Bitmap(512, 512);
+        using var g = System.Drawing.Graphics.FromImage(bmp);
+        g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+        int seed = Math.Abs($"{p.Name}{p.RoleTitle}{Random.Shared.Next(1,9999)}".GetHashCode());
+        var c1 = System.Drawing.Color.FromArgb(255, 18 + (seed % 40), 8, 45 + (seed % 60));
+        var c2 = System.Drawing.Color.FromArgb(255, 88 + (seed % 90), 28, 160 + (seed % 80));
+        using var bg = new System.Drawing.Drawing2D.LinearGradientBrush(new System.Drawing.Rectangle(0,0,512,512), c1, c2, 45f);
+        g.FillRectangle(bg, 0, 0, 512, 512);
+        using var penNeon = new System.Drawing.Pen(System.Drawing.Color.FromArgb(220, 56, 189, 248), 4);
+        using var penPurple = new System.Drawing.Pen(System.Drawing.Color.FromArgb(220, 192, 132, 252), 3);
+        g.DrawEllipse(penNeon, 96, 56, 320, 320);
+        g.DrawEllipse(penPurple, 126, 86, 260, 260);
+        using var fTitle = new System.Drawing.Font("Segoe UI", 28, System.Drawing.FontStyle.Bold);
+        using var fSub = new System.Drawing.Font("Segoe UI", 13, System.Drawing.FontStyle.Regular);
+        var sf = new System.Drawing.StringFormat { Alignment = System.Drawing.StringAlignment.Center };
+        g.DrawString(p.Name.ToUpperInvariant(), fTitle, System.Drawing.Brushes.White, 256, 395, sf);
+        g.DrawString($"{p.RoleTitle} • {p.AgeRange}", fSub, System.Drawing.Brushes.Cyan, 256, 445, sf);
+        bmp.Save(file, System.Drawing.Imaging.ImageFormat.Png);
+        return Task.FromResult(file);
     }
 }

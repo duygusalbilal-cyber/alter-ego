@@ -79,3 +79,22 @@
                 </Border>
 
 
+
+            <Border x:Name="ViewGallery" Grid.Column="1" Visibility="Collapsed" Background="#CC0F0A1E" BorderBrush="#6D28D9" BorderThickness="1" CornerRadius="16" Padding="14">
+                <DockPanel>
+                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10"><TextBlock Text="🌐 TOPLULUK &amp; KARAKTER PAYLAŞIMI" FontSize="15" FontWeight="Bold" Foreground="#C084FC"/><StackPanel DockPanel.Dock="Right" Orientation="Horizontal"><Button Content="📤 Paylaş (.json)" Background="#7E22CE" Margin="0,0,6,0" Click="BtnExportPersona_Click"/><Button Content="📥 İçe Aktar" Background="#0284C7" Click="BtnImportPersona_Click"/></StackPanel></DockPanel>
+                    <ListBox x:Name="LstGallery" Background="Transparent" BorderThickness="0" SelectionChanged="LstGallery_SelectionChanged"><ListBox.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ListBox.ItemsPanel><ListBox.ItemTemplate><DataTemplate><Border Width="260" Background="#16102B" BorderBrush="#A855F7" BorderThickness="1" CornerRadius="12" Padding="10" Margin="6"><StackPanel><TextBlock Text="{Binding Name}" FontSize="16" FontWeight="Bold" Foreground="#C084FC"/><TextBlock Text="{Binding RoleTitle}" FontSize="12" Foreground="#38BDF8"/><TextBlock Text="{Binding Backstory}" FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" MaxHeight="44"/></StackPanel></Border></DataTemplate></ListBox.ItemTemplate></ListBox>
+                </DockPanel>
+            </Border>
+            <Border x:Name="ViewSettings" Grid.Column="1" Visibility="Collapsed" Background="#CC0F0A1E" BorderBrush="#4C1D95" BorderThickness="1" CornerRadius="16" Padding="20">
+                <StackPanel MaxWidth="480" HorizontalAlignment="Left"><TextBlock Text="🔐 GEMINI API ANAHTARI" FontSize="16" FontWeight="Bold" Foreground="#C084FC" Margin="0,0,0,8"/><PasswordBox x:Name="PwdApiKey" Background="#070510" Foreground="White" Padding="8" Margin="0,0,0,8"/><Button Content="Şifreli Kaydet" Background="#7E22CE" Click="BtnSaveKey_Click"/><TextBlock x:Name="LblKeyStatus" Foreground="#38BDF8" Margin="0,8,0,0"/></StackPanel>
+            </Border>
+        </Grid>
+        <Grid x:Name="SplashOverlay" Background="#05030A" IsHitTestVisible="False">
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                <Image x:Name="SplashLogo" Source="pack://application:,,,/Assets/icon.png" Width="220" Height="220" RenderOptions.BitmapScalingMode="HighQuality" RenderTransformOrigin="0.5,0.5" Opacity="0"><Image.RenderTransform><ScaleTransform x:Name="SplashScale" ScaleX="0.72" ScaleY="0.72"/></Image.RenderTransform></Image>
+                <TextBlock x:Name="SplashSub" Text="ALTER EGO V4 • CYBER STUDIO" FontSize="14" FontWeight="Bold" Foreground="#C084FC" HorizontalAlignment="Center" Margin="0,12,0,0" Opacity="0"/>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</Window>

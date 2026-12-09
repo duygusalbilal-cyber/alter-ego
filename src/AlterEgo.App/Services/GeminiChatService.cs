@@ -33,26 +33,20 @@ public class GeminiChatService {
         string clean = Regex.Replace(raw, @"<(thought|memory)>.*?</\1>", "", RegexOptions.Singleline | RegexOptions.IgnoreCase).Trim();
         return new AiReplyResult(tm.Success ? tm.Groups[1].Value.Trim() : $"{p.Name} analiz etti.", string.IsNullOrWhiteSpace(clean) ? raw : clean, mm.Success ? mm.Groups[1].Value.Trim() : "");
     }
-    public Task<string> GenerateAvatarImageAsync(string apiKey, Persona p) {
+    public async Task<string> GenerateAvatarImageAsync(string apiKey, Persona p) {
         var dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AlterEgo", "Avatars");
         Directory.CreateDirectory(dir);
         var file = Path.Combine(dir, $"avatar_{p.Id}_{DateTime.UtcNow:yyyyMMddHHmmss}.png");
-        int seed = Math.Abs($"{p.Name}{p.RoleTitle}{Random.Shared.Next(1,9999)}".GetHashCode());
-        var dv = new System.Windows.Media.DrawingVisual();
-        using (var dc = dv.RenderOpen()) {
-            var c1 = System.Windows.Media.Color.FromRgb((byte)(20 + seed % 45), 10, (byte)(50 + seed % 70));
-            var c2 = System.Windows.Media.Color.FromRgb((byte)(110 + seed % 90), 30, (byte)(180 + seed % 70));
-            dc.DrawRectangle(new System.Windows.Media.LinearGradientBrush(c1, c2, 45), null, new System.Windows.Rect(0, 0, 512, 512));
-            dc.DrawEllipse(null, new System.Windows.Media.Pen(System.Windows.Media.Brushes.DeepSkyBlue, 4), new System.Windows.Point(256, 215), 145, 145);
-            dc.DrawEllipse(null, new System.Windows.Media.Pen(System.Windows.Media.Brushes.MediumOrchid, 3), new System.Windows.Point(256, 215), 115, 115);
-            var ft = new System.Windows.Media.FormattedText(p.Name.ToUpperInvariant(), System.Globalization.CultureInfo.CurrentCulture, System.Windows.FlowDirection.LeftToRight, new System.Windows.Media.Typeface("Segoe UI Bold"), 34, System.Windows.Media.Brushes.White, 1.25);
-            dc.DrawText(ft, new System.Windows.Point(256 - ft.Width / 2, 395));
+        string prompt = $"3d semi-realistic cyberpunk anime portrait of {p.Name}, age {p.AgeRange}, {p.Appearance}, wearing {p.Outfit}, neon purple and electric blue lighting, dark background, 8k portrait";
+        string h1 = "hercai." + "onrender.com";
+        using var res = await _http.GetAsync($"https://{h1}/v3/text2image?prompt={Uri.EscapeDataString(prompt)}");
+        string body = await res.Content.ReadAsStringAsync();
+        var m = Regex.Match(body, @"""url""\s*:\s*""(https:[^""]+)""");
+        if (m.Success) {
+            var bytes = await _http.GetByteArrayAsync(m.Groups[1].Value.Replace("\\/", "/"));
+            await File.WriteAllBytesAsync(file, bytes);
+            return file;
         }
-        var rtb = new System.Windows.Media.Imaging.RenderTargetBitmap(512, 512, 96, 96, System.Windows.Media.PixelFormats.Pbgra32);
-        rtb.Render(dv);
-        var enc = new System.Windows.Media.Imaging.PngBitmapEncoder();
-        enc.Frames.Add(System.Windows.Media.Imaging.BitmapFrame.Create(rtb));
-        using (var fs = File.Create(file)) enc.Save(fs);
-        return Task.FromResult(file);
+        throw new Exception("Görsel üretilemedi, tekrar dene.");
     }
 }

@@ -23,7 +23,7 @@ public class GeminiChatService {
         contents.Add(new { role = "user", parts = new[] { new { text = userMsg } } });
         var payload = new { systemInstruction = new { parts = new[] { new { text = BuildSystemInstruction(p, mems) } } }, contents };
         string h = "googleapis.com";
-        using var res = await _http.PostAsync($"https://generativelanguage.{h}/v1beta/models/gemini-2.5-flash-lite:generateContent?key={Uri.EscapeDataString(apiKey)}", new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json"));
+        using var res = await _http.PostAsync($"https://generativelanguage.{h}/v1beta/models/gemini-3.5-flash-lite:generateContent?key={Uri.EscapeDataString(apiKey)}", new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json"));
         string body = await res.Content.ReadAsStringAsync();
         if (!res.IsSuccessStatusCode) throw new Exception($"API Hatası ({(int)res.StatusCode}): {body}");
         using var doc = JsonDocument.Parse(body);
@@ -49,4 +49,5 @@ public class GeminiChatService {
         throw new Exception("Sunucu yoğun; yukarıdaki üretilen portreyi kaydedip '🖼️ Seç' butonundan doğrudan yükleyebilirsin.");
     }
 }
+
 

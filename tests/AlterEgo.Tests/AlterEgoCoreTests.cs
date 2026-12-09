@@ -2,6 +2,7 @@
 using AlterEgo.App.Data;
 using AlterEgo.App.Models;
 using AlterEgo.App.Services;
+using Microsoft.Data.Sqlite;
 using Xunit;
 
 namespace AlterEgo.Tests;
@@ -16,7 +17,10 @@ public class AlterEgoCoreTests {
             repo.AddMessage(new ChatMessage { PersonaId = id, Sender = "user", Content = "Merhaba" });
             Assert.Single(repo.GetMemories(id));
             Assert.Single(repo.GetMessages(id));
-        } finally { if (File.Exists(dbFile)) File.Delete(dbFile); }
+        } finally {
+            SqliteConnection.ClearAllPools();
+            if (File.Exists(dbFile)) File.Delete(dbFile);
+        }
     }
 
     [Fact]

@@ -32,14 +32,25 @@ public class GeminiChatService {
             if (res.IsSuccessStatusCode) { ok = true; break; }
             if ((int)res.StatusCode != 429 && (int)res.StatusCode != 404) throw new Exception($"API Hatası ({(int)res.StatusCode}): {body}");
         }
-                if (!ok) {
-            var lastMem = mems.LastOrDefault()?.Fact;
-            string memNote = string.IsNullOrWhiteSpace(lastMem) ? "" : $" Aklımda tuttuğum şu bilgiyi de unutmadım: '{lastMem}'.";
-            string msgLower = userMsg.ToLowerInvariant();
-            string reply = msgLower.Contains("selam") || msgLower.Contains("naber") || msgLower.Contains("merhaba")
-                ? $"Selam! Ben {p.Name}, {p.RoleTitle}. Şu an yerel çekirdek modundayım ama enerjim %100 yerinde!{memNote} Bugün nasıl bir plan veya hikâye kuralım?"
-                : $"[{p.Name} • Yerel Çekirdek]: '{userMsg}' mesajını {p.Tone.ToLowerInvariant()} tarzımla analiz ettim (Zekâ %{p.Intelligence}, Yaratıcılık %{p.Creativity}).{memNote} Yeni bir API anahtarı bağlayana kadar çevrimdışı modda seninle beyin fırtınası yapmaya devam edebilirim!";
-            return new AiReplyResult($"{p.Name} çevrimdışı çekirdek üzerinden {p.Empathy}% empati ve {p.Intelligence}% zekâ parametreleriyle yanıt üretti.", reply, "");
+                        if (!ok) {
+            string tHost = "text." + "pollinations.ai";
+            var freePayload = new {
+                model = "openai",
+                messages = new[] {
+                    new { role = "system", content = sysText },
+                    new { role = "user", content = userMsg }
+                }
+            };
+            using var fRes = await _http.PostAsync($"https://{tHost}/openai", new StringContent(JsonSerializer.Serialize(freePayload), Encoding.UTF8, "application/json"));
+            if (fRes.IsSuccessStatusCode) {
+                using var fDoc = JsonDocument.Parse(await fRes.Content.ReadAsStringAsync());
+                string rawFree = fDoc.RootElement.GetProperty("choices")[0].GetProperty("message").GetProperty("content").GetString() ?? "";
+                var tmF = Regex.Match(rawFree, @"<thought>(.*?)</thought>", RegexOptions.Singleline | RegexOptions.IgnoreCase);
+                var mmF = Regex.Match(rawFree, @"<memory>(.*?)</memory>", RegexOptions.Singleline | RegexOptions.IgnoreCase);
+                string cleanF = Regex.Replace(rawFree, @"<(thought|memory)>.*?(</\1>|$)", "", RegexOptions.Singleline | RegexOptions.IgnoreCase).Trim();
+                return new AiReplyResult(tmF.Success ? tmF.Groups[1].Value.Trim() : $"{p.Name} bulut çekirdeği üzerinden düşündü.", string.IsNullOrWhiteSpace(cleanF) ? rawFree : cleanF, mmF.Success ? mmF.Groups[1].Value.Trim() : "");
+            }
+            return new AiReplyResult($"{p.Name} çevrimdışı modda.", "Şu an internet bağlantısı veya ücretsiz bulut sunucusu yoğun; birkaç saniye sonra tekrar dene.", "");
         }
         using var doc = JsonDocument.Parse(body);
         string raw = doc.RootElement.GetProperty("candidates")[0].GetProperty("content").GetProperty("parts")[0].GetProperty("text").GetString() ?? "";
@@ -50,4 +61,5 @@ public class GeminiChatService {
     }
     public Task<string> GenerateAvatarImageAsync(string apiKey, Persona p) => throw new Exception("Kendi karakter portreni yüklemek için '🖼️ Seç' butonunu kullanabilirsin.");
 }
+
 

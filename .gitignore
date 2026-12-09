@@ -1,0 +1,16 @@
+﻿# .NET Build & Publish
+bin/
+obj/
+publish/
+*.user
+*.suo
+*.vs/
+
+# Yerel Veritabanı ve Hassas Kullanıcı Ayarları
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+secrets.json
+appsettings.Local.json
+.env

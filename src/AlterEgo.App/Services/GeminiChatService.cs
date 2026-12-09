@@ -37,17 +37,23 @@ public class GeminiChatService {
         var dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AlterEgo", "Avatars");
         Directory.CreateDirectory(dir);
         var file = Path.Combine(dir, $"avatar_{p.Id}_{DateTime.UtcNow:yyyyMMddHHmmss}.png");
-        try {
-            if (!string.IsNullOrWhiteSpace(apiKey)) {
-                string prompt = $"anime cyberpunk character portrait, {p.Name}, age {p.AgeRange}, {p.Appearance}, wearing {p.Outfit}, neon purple and electric blue lighting";
-                string h = "googleapis.com";
-                var payload = new { instances = new[] { new { prompt } }, parameters = new { sampleCount = 1 } };
-                using var res = await _http.PostAsync($"https://generativelanguage.{h}/v1beta/models/imagen-3.0-generate-002:predict?key={Uri.EscapeDataString(apiKey)}", new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json"));
-                if (res.IsSuccessStatusCode) {
-                    using var doc = JsonDocument.Parse(await res.Content.ReadAsStringAsync());
-                    var b64 = doc.RootElement.GetProperty("predictions")[0].GetProperty("bytesBase64Encoded").GetString();
-                    if (!string.IsNullOrEmpty(b64)) { await File.WriteAllBytesAsync(file, Convert.FromBase64String(b64)); return file; }
-                }
+        string prompt = $"masterpiece 3d semi-realistic cyberpunk anime portrait of {p.Name}, age {p.AgeRange}, {p.Appearance}, wearing {p.Outfit}, neon purple and electric blue rim lighting, dark futuristic background, 8k highly detailed";
+        string h = "googleapis.com";
+        if (!string.IsNullOrWhiteSpace(apiKey)) {
+            string[] models = { "gemini-2.0-flash-exp-image-generation", "imagen-3.0-generate-002" };
+            foreach (var m in models) {
+                try {
+                    object payload = m.StartsWith("imagen") ? new { instances = new[] { new { prompt } }, parameters = new { sampleCount = 1 } } : new { contents = new[] { new { parts = new[] { new { text = prompt } } } }, generationConfig = new { responseModalities = new[] { "TEXT", "IMAGE" } } };
+                    string ep = m.StartsWith("imagen") ? "predict" : "generateContent";
+                    using var res = await _http.PostAsync($"https://generativelanguage.{h}/v1beta/models/{m}:{ep}?key={Uri.EscapeDataString(apiKey)}", new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json"));
+                    if (res.IsSuccessStatusCode) {
+                        var raw = await res.Content.ReadAsStringAsync();
+                        var match = Regex.Match(raw, @"""(?:data|bytesBase64Encoded)""\s*:\s*""([A-Za-z0-9+/=]{1000,})""");
+                        if (match.Success) { await File.WriteAllBytesAsync(file, Convert.FromBase64String(match.Groups[1].Value)); return file; }
+                    }
+                } catch { }
             }
-        } catch { }
-        string dbHost = "api." + "dicebear.com"; string seed = Uri.EscapeDataString($"{p.Name}_{p.RoleTitle}_{Random.Shared.Next(1,9999)}"); var bytes = await _http.GetByteArrayAsync($"https://{dbHost}/9.x/adventurer/png?seed={seed}&size=512&backgroundColor=1e1b4b,3b0764,0f172a"); await File.WriteAllBytesAsync(file, bytes); return file; } }
+        }
+        throw new Exception("Gerçekçi AI görsel üretimi için Google AI Studio'da faturalandırma (Billing) açık bir API anahtarı gerekir; şimdilik '🖼️ Seç' ile istediğin gerçekçi portreyi yükleyebilirsin.");
+    }
+}

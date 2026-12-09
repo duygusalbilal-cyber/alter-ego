@@ -1,131 +1,34 @@
-﻿<Window x:Class="AlterEgo.App.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="ALTER EGO V4 - Cyber Companion &amp; Community Studio" Height="800" Width="1380"
-        Background="#06040C" Foreground="#F8FAFC" WindowStartupLocation="CenterScreen"
-        Icon="pack://application:,,,/Assets/app.ico" Loaded="Window_Loaded">
-    <Grid>
-        <Grid x:Name="MainContentGrid" Margin="10" Opacity="0">
-            <Grid.ColumnDefinitions><ColumnDefinition Width="70"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-
-            <!-- SOL CAM EFEKTLI DIKEY NAVIGASYON -->
-            <Border Grid.Column="0" Background="#CC0F0A1E" BorderBrush="#4C1D95" BorderThickness="1" CornerRadius="16" Padding="6" Margin="0,0,10,0">
-                <DockPanel>
-                    <Image DockPanel.Dock="Top" Source="pack://application:,,,/Assets/icon.png" Width="46" Height="46" Margin="0,8,0,20" RenderOptions.BitmapScalingMode="HighQuality"/>
-                    <StackPanel DockPanel.Dock="Top">
-                        <Button Content="💬" ToolTip="Sohbet &amp; Karakter Alanı" FontSize="18" Height="48" Margin="0,0,0,10" Background="#7E22CE" Click="NavChat_Click"/>
-                        <Button Content="🧬" ToolTip="Karakter Oluştur &amp; Geliştir" FontSize="18" Height="48" Margin="0,0,0,10" Background="#1E1638" Click="NavStudio_Click"/>
-                        <Button Content="🌐" ToolTip="Karakter Topluluğu &amp; Keşfet" FontSize="18" Height="48" Margin="0,0,0,10" Background="#1E1638" Click="NavGallery_Click"/>
-                        <Button Content="🔐" ToolTip="API &amp; Çevrimdışı Ayarlar" FontSize="18" Height="48" Background="#1E1638" Click="NavSettings_Click"/>
-                    </StackPanel>
-                </DockPanel>
-            </Border>
-
-            <!-- SEKME 1: ORTA KARAKTER ALANI + SOHBET + SAG KARAKTER BILGILERI -->
-            <Grid x:Name="ViewChat" Grid.Column="1">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="320"/><ColumnDefinition Width="*"/><ColumnDefinition Width="330"/>
-                </Grid.ColumnDefinitions>
-
-                <!-- KARAKTER ALANI (TAM SIGAN UNIFORM PORTRE + AI GORSEL URET) -->
-                <Border Grid.Column="0" Background="#CC0F0A1E" BorderBrush="#6D28D9" BorderThickness="1" CornerRadius="16" Padding="14" Margin="0,0,10,0">
-                    <DockPanel>
-                        <StackPanel DockPanel.Dock="Top">
-                            <TextBlock x:Name="LblStageName" Text="NOVA" FontSize="22" FontWeight="Bold" Foreground="#C084FC" HorizontalAlignment="Center"/>
-                            <TextBlock x:Name="LblStageRole" Text="Siber Stratejist (23-27)" FontSize="12" Foreground="#38BDF8" HorizontalAlignment="Center" Margin="0,2,0,10"/>
-                        </StackPanel>
-                        <StackPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
-                            <TextBlock x:Name="LblStageStats" Text="Yaratıcılık %82 • Empati %86 • Zekâ %95" FontSize="11" Foreground="#38BDF8" HorizontalAlignment="Center" Margin="0,0,0,8"/>
-                            <UniformGrid Columns="2" Margin="0,0,0,6">
-                                <Button x:Name="BtnGenAvatar" Content="✨ AI Görsel Üret" Background="#7E22CE" Margin="0,0,4,0" Click="BtnGenerateAvatar_Click"/>
-                                <Button Content="🖼️ Dosya Seç" Background="#1E1B4B" Click="BtnPickAvatar_Click"/>
-                            </UniformGrid>
-                            <UniformGrid Columns="2">
-                                <Button Content="🔊 Sesli Oku" Background="#0284C7" Margin="0,0,4,0" Click="BtnSpeakLast_Click"/>
-                                <Button Content="🧬 Geliştir" Background="#312E81" Click="NavStudio_Click"/>
-                            </UniformGrid>
-                        </StackPanel>
-                        <Border x:Name="AvatarCardBorder" CornerRadius="14" BorderThickness="2" BorderBrush="#A855F7" Background="#070510" Padding="8">
-                            <Border.Effect><DropShadowEffect Color="#9333EA" BlurRadius="22" ShadowDepth="0" Opacity="0.6"/></Border.Effect>
-                            <Image x:Name="ImgCharacterPortrait" Source="pack://application:,,,/Assets/icon.png" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
-                        </Border>
-                    </DockPanel>
-                </Border>
-
-                <!-- SOHBET ALANI -->
-                <Border Grid.Column="1" Background="#CC0F0A1E" BorderBrush="#4C1D95" BorderThickness="1" CornerRadius="16" Padding="12">
-                    <DockPanel>
-                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
-                            <ComboBox x:Name="CmbQuickPersona" Width="210" DisplayMemberPath="Name" SelectionChanged="CmbQuickPersona_SelectionChanged"/>
-                            <Button DockPanel.Dock="Right" Content="Sohbeti Temizle" Background="#312E81" Click="BtnClearChat_Click"/>
-                        </DockPanel>
-                        <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
-                            <Button DockPanel.Dock="Right" x:Name="BtnSend" Content="Gönder ➤" Background="#7E22CE" Width="96" Margin="8,0,0,0" Click="BtnSend_Click"/>
-                            <TextBox x:Name="TxtMessage" Background="#070510" BorderBrush="#581C87" Height="44" TextWrapping="Wrap" KeyDown="TxtMessage_KeyDown"/>
-                        </DockPanel>
-                        <ScrollViewer x:Name="ChatScroll" VerticalScrollBarVisibility="Auto" Background="#070510" Padding="8">
-                            <ItemsControl x:Name="ChatList">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <Border Background="#16102B" BorderBrush="#581C87" BorderThickness="1" CornerRadius="10" Padding="10" Margin="0,0,0,8">
-                                            <StackPanel>
-                                                <TextBlock Text="{Binding Sender}" FontWeight="Bold" Foreground="#38BDF8" FontSize="11"/>
-                                                <TextBlock Text="{Binding Content}" TextWrapping="Wrap" Margin="0,4,0,0"/>
-                                            </StackPanel>
-                                        </Border>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </ScrollViewer>
-                    </DockPanel>
-                </Border>
-
-
-
-                            <Border Grid.Column="2" Background="#CC0F0A1E" BorderBrush="#4C1D95" BorderThickness="1" CornerRadius="16" Padding="10" Margin="10,0,0,0">
-                    <DockPanel>
-                        <Border DockPanel.Dock="Top" Background="#16102B" BorderBrush="#7E22CE" BorderThickness="1" CornerRadius="8" Padding="8" Margin="0,0,0,6"><StackPanel><TextBlock Text="📋 PROFİL &amp; HİKÂYE" FontWeight="Bold" Foreground="#C084FC" FontSize="11"/><TextBlock x:Name="TxtBioSummary" TextWrapping="Wrap" Foreground="#E2E8F0" FontSize="11" MaxHeight="80"/></StackPanel></Border>
-                        <Border DockPanel.Dock="Top" Background="#16102B" BorderBrush="#0284C7" BorderThickness="1" CornerRadius="8" Padding="8" Margin="0,0,0,6"><StackPanel><TextBlock Text="🧠 İÇ DÜŞÜNCE" FontWeight="Bold" Foreground="#38BDF8" FontSize="11"/><TextBlock x:Name="TxtInnerMonologue" Text="..." TextWrapping="Wrap" Foreground="#CBD5E1" FontSize="11" Height="55"/></StackPanel></Border>
-                        <DockPanel DockPanel.Dock="Top" Margin="0,2,0,4"><TextBlock Text="📌 HAFIZA" FontWeight="Bold" Foreground="#38BDF8"/><CheckBox x:Name="ChkAllowMemory" DockPanel.Dock="Right" Content="Oto-Kayıt" Foreground="#C084FC" IsChecked="True" Checked="ChkAllowMemory_Changed" Unchecked="ChkAllowMemory_Changed"/></DockPanel>
-                        <StackPanel DockPanel.Dock="Bottom" Margin="0,6,0,0"><TextBox x:Name="TxtNewMemory" Background="#070510" Margin="0,0,0,4"/><UniformGrid Columns="2"><Button Content="+ Ekle" Background="#7E22CE" Click="BtnAddMemory_Click" Margin="0,0,4,0"/><Button Content="Sil" Background="#DC2626" Click="BtnDeleteMemory_Click"/></UniformGrid></StackPanel>
-                        <ListBox x:Name="LstMemories" Background="#070510" Foreground="#F8FAFC" BorderThickness="0" DisplayMemberPath="Fact"/>
-                    </DockPanel>
-                </Border>
-            </Grid>
-            <Border x:Name="ViewStudio" Grid.Column="1" Visibility="Collapsed" Background="#CC0F0A1E" BorderBrush="#6D28D9" BorderThickness="1" CornerRadius="16" Padding="14">
-                <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                    <StackPanel Grid.Column="0" Margin="0,0,10,0">
-                        <UniformGrid Columns="2"><StackPanel Margin="0,0,4,0"><TextBlock Text="İsim"/><TextBox x:Name="TxtEditName"/></StackPanel><StackPanel><TextBlock Text="Yaş"/><TextBox x:Name="TxtEditAge"/></StackPanel></UniformGrid>
-                        <TextBlock Text="Rol"/><TextBox x:Name="TxtEditRole"/><TextBlock Text="Tarz"/><TextBox x:Name="TxtEditTone"/><TextBlock Text="İlgi Alanları"/><TextBox x:Name="TxtEditInterests"/>
-                        <TextBlock x:Name="LblSlCre" Text="Yaratıcılık"/><Slider x:Name="SlCre" Minimum="0" Maximum="100" Value="80" ValueChanged="Slider_Changed"/>
-                        <TextBlock x:Name="LblSlEmp" Text="Empati"/><Slider x:Name="SlEmp" Minimum="0" Maximum="100" Value="85" ValueChanged="Slider_Changed"/>
-                        <TextBlock x:Name="LblSlInt" Text="Zekâ"/><Slider x:Name="SlInt" Minimum="0" Maximum="100" Value="90" ValueChanged="Slider_Changed"/>
-                        <TextBlock x:Name="LblSlLoy" Text="Sadakat"/><Slider x:Name="SlLoy" Minimum="0" Maximum="100" Value="90" ValueChanged="Slider_Changed"/>
-                    </StackPanel>
-                    <StackPanel Grid.Column="1" Margin="10,0,0,0">
-                        <TextBlock Text="Görünüm"/><TextBox x:Name="TxtEditAppearance"/><TextBlock Text="Kıyafet"/><TextBox x:Name="TxtEditOutfit"/>
-                        <TextBlock Text="Hikâye"/><TextBox x:Name="TxtEditBackstory" Height="65" TextWrapping="Wrap" AcceptsReturn="True"/>
-                        <TextBlock Text="Sistem Talimatı"/><TextBox x:Name="TxtEditPrompt" Height="55" TextWrapping="Wrap" AcceptsReturn="True" Margin="0,0,0,8"/>
-                        <UniformGrid Columns="3"><Button Content="💾 Kaydet" Background="#16A34A" Margin="0,0,4,0" Click="BtnSaveStudio_Click"/><Button Content="+ Oluştur" Background="#7E22CE" Margin="0,0,4,0" Click="BtnCreateNewStudio_Click"/><Button Content="🗑️ Sil" Background="#DC2626" Click="BtnDeleteStudio_Click"/></UniformGrid>
-                    </StackPanel>
-                </Grid>
-            </Border>
-<Border x:Name="ViewGallery" Grid.Column="1" Visibility="Collapsed" Background="#CC0F0A1E" BorderBrush="#6D28D9" BorderThickness="1" CornerRadius="16" Padding="14">
-                <DockPanel>
-                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10"><TextBlock Text="🌐 TOPLULUK &amp; KARAKTER PAYLAŞIMI" FontSize="15" FontWeight="Bold" Foreground="#C084FC"/><StackPanel DockPanel.Dock="Right" Orientation="Horizontal"><Button Content="📤 Paylaş (.json)" Background="#7E22CE" Margin="0,0,6,0" Click="BtnExportPersona_Click"/><Button Content="📥 İçe Aktar" Background="#0284C7" Click="BtnImportPersona_Click"/></StackPanel></DockPanel>
-                    <ListBox x:Name="LstGallery" Background="Transparent" BorderThickness="0" SelectionChanged="LstGallery_SelectionChanged"><ListBox.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ListBox.ItemsPanel><ListBox.ItemTemplate><DataTemplate><Border Width="260" Background="#16102B" BorderBrush="#A855F7" BorderThickness="1" CornerRadius="12" Padding="10" Margin="6"><StackPanel><TextBlock Text="{Binding Name}" FontSize="16" FontWeight="Bold" Foreground="#C084FC"/><TextBlock Text="{Binding RoleTitle}" FontSize="12" Foreground="#38BDF8"/><TextBlock Text="{Binding Backstory}" FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" MaxHeight="44"/></StackPanel></Border></DataTemplate></ListBox.ItemTemplate></ListBox>
-                </DockPanel>
-            </Border>
-            <Border x:Name="ViewSettings" Grid.Column="1" Visibility="Collapsed" Background="#CC0F0A1E" BorderBrush="#4C1D95" BorderThickness="1" CornerRadius="16" Padding="20">
-                <StackPanel MaxWidth="480" HorizontalAlignment="Left"><TextBlock Text="🔐 GEMINI API ANAHTARI" FontSize="16" FontWeight="Bold" Foreground="#C084FC" Margin="0,0,0,8"/><PasswordBox x:Name="PwdApiKey" Background="#070510" Foreground="White" Padding="8" Margin="0,0,0,8"/><Button Content="Şifreli Kaydet" Background="#7E22CE" Click="BtnSaveKey_Click"/><TextBlock x:Name="LblKeyStatus" Foreground="#38BDF8" Margin="0,8,0,0"/></StackPanel>
-            </Border>
-        </Grid>
-        <Grid x:Name="SplashOverlay" Background="#05030A" IsHitTestVisible="False">
-            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                <Image x:Name="SplashLogo" Source="pack://application:,,,/Assets/icon.png" Width="220" Height="220" RenderOptions.BitmapScalingMode="HighQuality" RenderTransformOrigin="0.5,0.5" Opacity="0"><Image.RenderTransform><ScaleTransform x:Name="SplashScale" ScaleX="0.72" ScaleY="0.72"/></Image.RenderTransform></Image>
-                <TextBlock x:Name="SplashSub" Text="ALTER EGO V4 • CYBER STUDIO" FontSize="14" FontWeight="Bold" Foreground="#C084FC" HorizontalAlignment="Center" Margin="0,12,0,0" Opacity="0"/>
-            </StackPanel>
-        </Grid>
-    </Grid>
-    </Grid>
-</Window>
-
-
+﻿<Window x:Class="AlterEgo.App.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="ALTER EGO V4" Height="790" Width="1360" Background="#06040C" Foreground="#F8FAFC" WindowStartupLocation="CenterScreen" Icon="pack://application:,,,/Assets/app.ico" Loaded="Window_Loaded">
+<Grid><Grid x:Name="MainContentGrid" Margin="10" Opacity="0"><Grid.ColumnDefinitions><ColumnDefinition Width="68"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+<Border Grid.Column="0" Background="#CC0F0A1E" BorderBrush="#4C1D95" BorderThickness="1" CornerRadius="14" Padding="6" Margin="0,0,10,0"><DockPanel>
+<Image DockPanel.Dock="Top" Source="pack://application:,,,/Assets/icon.png" Width="44" Height="44" Margin="0,8,0,18"/>
+<StackPanel DockPanel.Dock="Top"><Button Content="💬" Height="46" Margin="0,0,0,8" Background="#7E22CE" Click="NavChat_Click"/><Button Content="🧬" Height="46" Margin="0,0,0,8" Background="#1E1638" Click="NavStudio_Click"/><Button Content="🌐" Height="46" Margin="0,0,0,8" Background="#1E1638" Click="NavGallery_Click"/><Button Content="🔐" Height="46" Background="#1E1638" Click="NavSettings_Click"/></StackPanel>
+</DockPanel></Border>
+<Grid x:Name="ViewChat" Grid.Column="1"><Grid.ColumnDefinitions><ColumnDefinition Width="310"/><ColumnDefinition Width="*"/><ColumnDefinition Width="320"/></Grid.ColumnDefinitions>
+<Border Grid.Column="0" Background="#CC0F0A1E" BorderBrush="#6D28D9" BorderThickness="1" CornerRadius="14" Padding="12" Margin="0,0,10,0"><DockPanel>
+<StackPanel DockPanel.Dock="Top"><TextBlock x:Name="LblStageName" Text="NOVA" FontSize="21" FontWeight="Bold" Foreground="#C084FC" HorizontalAlignment="Center"/><TextBlock x:Name="LblStageRole" Text="Siber Stratejist" FontSize="12" Foreground="#38BDF8" HorizontalAlignment="Center" Margin="0,2,0,8"/></StackPanel>
+<StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0"><TextBlock x:Name="LblStageStats" FontSize="11" Foreground="#38BDF8" HorizontalAlignment="Center" Margin="0,0,0,6"/><UniformGrid Columns="2" Margin="0,0,0,4"><Button x:Name="BtnGenAvatar" Content="✨ AI Görsel" Background="#7E22CE" Margin="0,0,4,0" Click="BtnGenerateAvatar_Click"/><Button Content="🖼️ Seç" Background="#1E1B4B" Click="BtnPickAvatar_Click"/></UniformGrid><UniformGrid Columns="2"><Button Content="🔊 Sesli" Background="#0284C7" Margin="0,0,4,0" Click="BtnSpeakLast_Click"/><Button Content="🧬 Geliştir" Background="#312E81" Click="NavStudio_Click"/></UniformGrid></StackPanel>
+<Border x:Name="AvatarCardBorder" CornerRadius="12" BorderThickness="2" BorderBrush="#A855F7" Background="#070510" Padding="6"><Image x:Name="ImgCharacterPortrait" Source="pack://application:,,,/Assets/icon.png" Stretch="Uniform"/></Border>
+</DockPanel></Border>
+<Border Grid.Column="1" Background="#CC0F0A1E" BorderBrush="#4C1D95" BorderThickness="1" CornerRadius="14" Padding="10"><DockPanel>
+<DockPanel DockPanel.Dock="Top" Margin="0,0,0,8"><ComboBox x:Name="CmbQuickPersona" Width="200" DisplayMemberPath="Name" SelectionChanged="CmbQuickPersona_SelectionChanged"/><Button DockPanel.Dock="Right" Content="Temizle" Background="#312E81" Click="BtnClearChat_Click"/></DockPanel>
+<DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0"><Button DockPanel.Dock="Right" x:Name="BtnSend" Content="Gönder" Background="#7E22CE" Width="88" Margin="8,0,0,0" Click="BtnSend_Click"/><TextBox x:Name="TxtMessage" Background="#070510" Height="42" TextWrapping="Wrap" KeyDown="TxtMessage_KeyDown"/></DockPanel>
+<ScrollViewer x:Name="ChatScroll" Background="#070510" Padding="8"><ItemsControl x:Name="ChatList"><ItemsControl.ItemTemplate><DataTemplate><Border Background="#16102B" BorderBrush="#581C87" BorderThickness="1" CornerRadius="8" Padding="8" Margin="0,0,0,6"><StackPanel><TextBlock Text="{Binding Sender}" FontWeight="Bold" Foreground="#38BDF8" FontSize="11"/><TextBlock Text="{Binding Content}" TextWrapping="Wrap"/></StackPanel></Border></DataTemplate></ItemsControl.ItemTemplate></ItemsControl></ScrollViewer>
+</DockPanel></Border>
+<Border Grid.Column="2" Background="#CC0F0A1E" BorderBrush="#4C1D95" BorderThickness="1" CornerRadius="14" Padding="10" Margin="10,0,0,0"><DockPanel>
+<Border DockPanel.Dock="Top" Background="#16102B" BorderBrush="#7E22CE" BorderThickness="1" CornerRadius="8" Padding="8" Margin="0,0,0,6"><StackPanel><TextBlock Text="📋 PROFİL &amp; HİKÂYE" FontWeight="Bold" Foreground="#C084FC" FontSize="11"/><TextBlock x:Name="TxtBioSummary" TextWrapping="Wrap" FontSize="11" MaxHeight="80"/></StackPanel></Border>
+<Border DockPanel.Dock="Top" Background="#16102B" BorderBrush="#0284C7" BorderThickness="1" CornerRadius="8" Padding="8" Margin="0,0,0,6"><StackPanel><TextBlock Text="🧠 İÇ DÜŞÜNCE" FontWeight="Bold" Foreground="#38BDF8" FontSize="11"/><TextBlock x:Name="TxtInnerMonologue" Text="..." TextWrapping="Wrap" FontSize="11" Height="55"/></StackPanel></Border>
+<DockPanel DockPanel.Dock="Top" Margin="0,2,0,4"><TextBlock Text="📌 HAFIZA" FontWeight="Bold" Foreground="#38BDF8"/><CheckBox x:Name="ChkAllowMemory" DockPanel.Dock="Right" Content="Oto-Kayıt" Foreground="#C084FC" IsChecked="True" Checked="ChkAllowMemory_Changed" Unchecked="ChkAllowMemory_Changed"/></DockPanel>
+<StackPanel DockPanel.Dock="Bottom" Margin="0,6,0,0"><TextBox x:Name="TxtNewMemory" Background="#070510" Margin="0,0,0,4"/><UniformGrid Columns="2"><Button Content="+ Ekle" Background="#7E22CE" Click="BtnAddMemory_Click" Margin="0,0,4,0"/><Button Content="Sil" Background="#DC2626" Click="BtnDeleteMemory_Click"/></UniformGrid></StackPanel>
+<ListBox x:Name="LstMemories" Background="#070510" Foreground="#F8FAFC" BorderThickness="0" DisplayMemberPath="Fact"/>
+</DockPanel></Border></Grid>
+<Border x:Name="ViewStudio" Grid.Column="1" Visibility="Collapsed" Background="#CC0F0A1E" BorderBrush="#6D28D9" BorderThickness="1" CornerRadius="14" Padding="14"><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+<StackPanel Grid.Column="0" Margin="0,0,10,0"><UniformGrid Columns="2"><StackPanel Margin="0,0,4,0"><TextBlock Text="İsim"/><TextBox x:Name="TxtEditName"/></StackPanel><StackPanel><TextBlock Text="Yaş"/><TextBox x:Name="TxtEditAge"/></StackPanel></UniformGrid><TextBlock Text="Rol"/><TextBox x:Name="TxtEditRole"/><TextBlock Text="Tarz"/><TextBox x:Name="TxtEditTone"/><TextBlock Text="İlgi Alanları"/><TextBox x:Name="TxtEditInterests"/><TextBlock x:Name="LblSlCre" Text="Yaratıcılık"/><Slider x:Name="SlCre" Minimum="0" Maximum="100" Value="80" ValueChanged="Slider_Changed"/><TextBlock x:Name="LblSlEmp" Text="Empati"/><Slider x:Name="SlEmp" Minimum="0" Maximum="100" Value="85" ValueChanged="Slider_Changed"/><TextBlock x:Name="LblSlInt" Text="Zekâ"/><Slider x:Name="SlInt" Minimum="0" Maximum="100" Value="90" ValueChanged="Slider_Changed"/><TextBlock x:Name="LblSlLoy" Text="Sadakat"/><Slider x:Name="SlLoy" Minimum="0" Maximum="100" Value="90" ValueChanged="Slider_Changed"/></StackPanel>
+<StackPanel Grid.Column="1" Margin="10,0,0,0"><TextBlock Text="Görünüm"/><TextBox x:Name="TxtEditAppearance"/><TextBlock Text="Kıyafet"/><TextBox x:Name="TxtEditOutfit"/><TextBlock Text="Hikâye"/><TextBox x:Name="TxtEditBackstory" Height="65" TextWrapping="Wrap" AcceptsReturn="True"/><TextBlock Text="Sistem Talimatı"/><TextBox x:Name="TxtEditPrompt" Height="55" TextWrapping="Wrap" AcceptsReturn="True" Margin="0,0,0,8"/><UniformGrid Columns="3"><Button Content="💾 Kaydet" Background="#16A34A" Margin="0,0,4,0" Click="BtnSaveStudio_Click"/><Button Content="+ Oluştur" Background="#7E22CE" Margin="0,0,4,0" Click="BtnCreateNewStudio_Click"/><Button Content="🗑️ Sil" Background="#DC2626" Click="BtnDeleteStudio_Click"/></UniformGrid></StackPanel>
+</Grid></Border>
+<Border x:Name="ViewGallery" Grid.Column="1" Visibility="Collapsed" Background="#CC0F0A1E" BorderBrush="#6D28D9" BorderThickness="1" CornerRadius="14" Padding="14"><DockPanel>
+<DockPanel DockPanel.Dock="Top" Margin="0,0,0,10"><TextBlock Text="🌐 TOPLULUK" FontSize="15" FontWeight="Bold" Foreground="#C084FC"/><StackPanel DockPanel.Dock="Right" Orientation="Horizontal"><Button Content="📤 Paylaş" Background="#7E22CE" Margin="0,0,6,0" Click="BtnExportPersona_Click"/><Button Content="📥 İçe Aktar" Background="#0284C7" Click="BtnImportPersona_Click"/></StackPanel></DockPanel>
+<ListBox x:Name="LstGallery" Background="Transparent" BorderThickness="0" SelectionChanged="LstGallery_SelectionChanged"><ListBox.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ListBox.ItemsPanel><ListBox.ItemTemplate><DataTemplate><Border Width="250" Background="#16102B" BorderBrush="#A855F7" BorderThickness="1" CornerRadius="10" Padding="10" Margin="5"><StackPanel><TextBlock Text="{Binding Name}" FontSize="15" FontWeight="Bold" Foreground="#C084FC"/><TextBlock Text="{Binding RoleTitle}" FontSize="11" Foreground="#38BDF8"/><TextBlock Text="{Binding Backstory}" FontSize="11" Foreground="#94A3B8" TextWrapping="Wrap" MaxHeight="40"/></StackPanel></Border></DataTemplate></ListBox.ItemTemplate></ListBox>
+</DockPanel></Border>
+<Border x:Name="ViewSettings" Grid.Column="1" Visibility="Collapsed" Background="#CC0F0A1E" BorderBrush="#4C1D95" BorderThickness="1" CornerRadius="14" Padding="18"><StackPanel MaxWidth="460" HorizontalAlignment="Left"><TextBlock Text="🔐 GEMINI API ANAHTARI" FontSize="15" FontWeight="Bold" Foreground="#C084FC" Margin="0,0,0,8"/><PasswordBox x:Name="PwdApiKey" Background="#070510" Foreground="White" Padding="6" Margin="0,0,0,8"/><Button Content="Şifreli Kaydet" Background="#7E22CE" Click="BtnSaveKey_Click"/><TextBlock x:Name="LblKeyStatus" Foreground="#38BDF8" Margin="0,8,0,0"/></StackPanel></Border>
+</Grid><Grid x:Name="SplashOverlay" Background="#05030A" IsHitTestVisible="False"><StackPanel VerticalAlignment="Center" HorizontalAlignment="Center"><Image x:Name="SplashLogo" Source="pack://application:,,,/Assets/icon.png" Width="210" Height="210" RenderTransformOrigin="0.5,0.5" Opacity="0"><Image.RenderTransform><ScaleTransform x:Name="SplashScale" ScaleX="0.72" ScaleY="0.72"/></Image.RenderTransform></Image><TextBlock x:Name="SplashSub" Text="ALTER EGO V4" FontSize="14" FontWeight="Bold" Foreground="#C084FC" HorizontalAlignment="Center" Margin="0,10,0,0" Opacity="0"/></StackPanel></Grid></Grid></Window>

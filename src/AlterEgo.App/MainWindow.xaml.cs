@@ -111,7 +111,7 @@ public partial class MainWindow : Window {
         if (_active == null) return;
         BtnGenAvatar.IsEnabled = false;
         try {
-            string path = await _ai.GenerateAvatarImageAsync(_settings.LoadApiKey() ?? "", _active);
+            string path = await _ai.GenerateAvatarImageAsync(_settings.LoadBundle(), _active);
             _active.AvatarImagePath = path; _repo.UpdatePersona(_active); ApplyPersona(_active);
         } catch (Exception ex) { MessageBox.Show(ex.Message, "AI Görsel Üretimi", MessageBoxButton.OK, MessageBoxImage.Information); }
         finally { BtnGenAvatar.IsEnabled = true; }
@@ -140,25 +140,25 @@ public partial class MainWindow : Window {
         ChatScroll.ScrollToEnd();
     }
 
-    private void BtnSaveKey_Click(object s, RoutedEventArgs e) { _settings.SaveApiKey(PwdApiKey.Password); PwdApiKey.Clear(); UpdateKeyStatus(); MessageBox.Show("API anahtarı Windows DPAPI ile şifrelendi.", "Alter Ego"); }
+    private void BtnSaveKey_Click(object s, RoutedEventArgs e) { var b = _settings.LoadBundle(); if (!string.IsNullOrWhiteSpace(PwdApiKey.Password)) b.GeminiKey = PwdApiKey.Password.Trim(); if (!string.IsNullOrWhiteSpace(PwdGroqKey.Password)) b.GroqKey = PwdGroqKey.Password.Trim(); if (!string.IsNullOrWhiteSpace(PwdOrKey.Password)) b.OpenRouterKey = PwdOrKey.Password.Trim(); _settings.SaveBundle(b); PwdApiKey.Clear(); PwdGroqKey.Clear(); PwdOrKey.Clear(); UpdateKeyStatus(); MessageBox.Show("Anahtarlar kaydedildi."); }
     private void BtnAddMemory_Click(object s, RoutedEventArgs e) { if (_active == null || string.IsNullOrWhiteSpace(TxtNewMemory.Text)) return; _repo.AddMemoryFact(_active.Id, TxtNewMemory.Text); TxtNewMemory.Clear(); RefreshChatAndMemory(); }
     private void BtnDeleteMemory_Click(object s, RoutedEventArgs e) { if (LstMemories.SelectedItem is MemoryFact m) { _repo.DeleteMemory(m.Id); RefreshChatAndMemory(); } }
     private void BtnClearChat_Click(object s, RoutedEventArgs e) { if (_active == null) return; _repo.ClearMessages(_active.Id); RefreshChatAndMemory(); }
     private void BtnSpeakLast_Click(object s, RoutedEventArgs e) { if (string.IsNullOrWhiteSpace(_lastReply)) return; string clean = _lastReply.Replace("\"", " ").Replace("'", " ").Replace("\r", " ").Replace("\n", " "); Process.Start(new ProcessStartInfo("powershell", $"-NoProfile -Command \"Add-Type -AssemblyName System.Speech; (New-Object System.Speech.Synthesis.SpeechSynthesizer).Speak('{clean}')\"") { CreateNoWindow = true, UseShellExecute = false }); }
     private void TxtMessage_KeyDown(object s, KeyEventArgs e) { if (e.Key == Key.Enter && Keyboard.Modifiers == ModifierKeys.None) { e.Handled = true; BtnSend_Click(s, e); } }
 
-    private async void BtnSend_Click(object s, RoutedEventArgs e) {
+    private void BtnScenarioMission_Click(object s, RoutedEventArgs e) { TxtMessage.Text = "Siberpunk evreninde interaktif bir görev başlat, ilk seçimi bana bırak."; BtnSend_Click(s, e); } private void BtnScenarioStory_Click(object s, RoutedEventArgs e) { TxtMessage.Text = "Kendi evreninden sürükleyici kısa bir hikâye anlat."; BtnSend_Click(s, e); } private void BtnScenarioIdea_Click(object s, RoutedEventArgs e) { TxtMessage.Text = "Bugün uygulayabileceğim yaratıcı bir proje fikri öner."; BtnSend_Click(s, e); } private async void BtnMic_Click(object s, RoutedEventArgs e) { BtnMic.IsEnabled = false; BtnMic.Content = "⏳"; try { string cmd = "Add-Type -AssemblyName System.Speech; $r = New-Object System.Speech.Recognition.SpeechRecognitionEngine; $r.SetInputToDefaultAudioDevice(); $r.LoadGrammar((New-Object System.Speech.Recognition.DictationGrammar)); $res = $r.Recognize([TimeSpan]::FromSeconds(6)); if ($res) { $res.Text }"; string heard = await Task.Run(() => { using var p = Process.Start(new ProcessStartInfo("powershell", "-NoProfile -Command \"" + cmd + "\"") { RedirectStandardOutput = true, UseShellExecute = false, CreateNoWindow = true })!; return p.StandardOutput.ReadToEnd().Trim(); }); if (!string.IsNullOrWhiteSpace(heard)) { TxtMessage.Text = heard; BtnSend_Click(s, e); } else MessageBox.Show("Ses algılanamadı."); } catch { MessageBox.Show("Ses tanıma başlatılamadı."); } finally { BtnMic.Content = "🎙️"; BtnMic.IsEnabled = true; } } private void UpdateMoodVisual(string mood) { LblMood.Text = $"Ruh Hali: {mood} ✨"; string hex = mood.Contains("Heyecan") ? "#EC4899" : mood.Contains("Mutlu") ? "#22C55E" : mood.Contains("Gizem") ? "#A855F7" : "#38BDF8"; AvatarCardBorder.BorderBrush = (SolidColorBrush)new BrushConverter().ConvertFromString(hex)!; } private async void BtnSend_Click(object s, RoutedEventArgs e) {
         if (_active == null || string.IsNullOrWhiteSpace(TxtMessage.Text)) return;
         string prompt = TxtMessage.Text.Trim(); TxtMessage.Clear(); BtnSend.IsEnabled = false;
         try {
             var history = _repo.GetMessages(_active.Id); var mems = _repo.GetMemories(_active.Id);
             _repo.AddMessage(new ChatMessage { PersonaId = _active.Id, Sender = "user", Content = prompt }); RefreshChatAndMemory();
-            var res = await _ai.SendMessageAsync(_settings.LoadApiKey() ?? "", _active, mems, history, prompt);
-            TxtInnerMonologue.Text = res.Thinking;
+            var res = await _ai.SendMessageAsync(_settings.LoadBundle(), _active, mems, history, prompt);
+            TxtInnerMonologue.Text = res.Thinking; UpdateMoodVisual(res.Mood);
             if (_active.AllowMemory && !string.IsNullOrWhiteSpace(res.SuggestedMemory)) _repo.AddMemoryFact(_active.Id, res.SuggestedMemory);
             _repo.AddMessage(new ChatMessage { PersonaId = _active.Id, Sender = "assistant", Content = res.Reply, InnerMonologue = res.Thinking });
-            RefreshChatAndMemory();
-        } catch (Exception ex) { MessageBox.Show(ex.Message, "Bilgi", MessageBoxButton.OK, MessageBoxImage.Information); }
+            RefreshChatAndMemory(); if (ChkAutoSpeak.IsChecked == true) BtnSpeakLast_Click(s, e); } catch (Exception ex) { MessageBox.Show(ex.Message, "Bilgi", MessageBoxButton.OK, MessageBoxImage.Information); }
         finally { BtnSend.IsEnabled = true; }
     }
 }
+

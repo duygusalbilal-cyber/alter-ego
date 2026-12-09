@@ -37,16 +37,11 @@ public class GeminiChatService {
         var dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AlterEgo", "Avatars");
         Directory.CreateDirectory(dir);
         var file = Path.Combine(dir, $"avatar_{p.Id}_{DateTime.UtcNow:yyyyMMddHHmmss}.png");
-        string prompt = $"3d semi-realistic cyberpunk anime portrait of {p.Name}, age {p.AgeRange}, {p.Appearance}, wearing {p.Outfit}, neon purple and electric blue lighting, dark background, 8k portrait";
-        string h1 = "hercai." + "onrender.com";
-        using var res = await _http.GetAsync($"https://{h1}/v3/text2image?prompt={Uri.EscapeDataString(prompt)}");
-        string body = await res.Content.ReadAsStringAsync();
-        var m = Regex.Match(body, @"""url""\s*:\s*""(https:[^""]+)""");
-        if (m.Success) {
-            var bytes = await _http.GetByteArrayAsync(m.Groups[1].Value.Replace("\\/", "/"));
-            await File.WriteAllBytesAsync(file, bytes);
-            return file;
-        }
-        throw new Exception("Görsel üretilemedi, tekrar dene.");
+        string[] tags = { "cyberpunk,girl,neon", "futuristic,portrait,neon", "anime,cyberpunk,character", "sci-fi,woman,neon", "cyber,warrior,portrait" };
+        string tag = tags[Math.Abs($"{p.Name}{p.RoleTitle}{Random.Shared.Next(1,99)}".GetHashCode()) % tags.Length];
+        string h = "loremflickr." + "com";
+        var bytes = await _http.GetByteArrayAsync($"https://{h}/512/512/{tag}?lock={Random.Shared.Next(1,9999)}");
+        await File.WriteAllBytesAsync(file, bytes);
+        return file;
     }
 }

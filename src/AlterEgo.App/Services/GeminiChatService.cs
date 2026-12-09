@@ -50,9 +50,4 @@ public class GeminiChatService {
                 }
             }
         } catch { }
-        string seed = Uri.EscapeDataString($"{p.Name}_{p.RoleTitle}_{Random.Shared.Next(1,9999)}");
-        var bytes = await _http.GetByteArrayAsync($"https://dicebear.com{seed}&size=512&backgroundColor=1e1b4b,3b0764,0f172a");
-        await File.WriteAllBytesAsync(file, bytes);
-        return file;
-    }
-}
+        string dbHost = "api." + "dicebear.com"; string seed = Uri.EscapeDataString($"{p.Name}_{p.RoleTitle}_{Random.Shared.Next(1,9999)}"); var bytes = await _http.GetByteArrayAsync($"https://{dbHost}/9.x/adventurer/png?seed={seed}&size=512&backgroundColor=1e1b4b,3b0764,0f172a"); await File.WriteAllBytesAsync(file, bytes); return file; } }

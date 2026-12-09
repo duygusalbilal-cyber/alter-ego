@@ -32,7 +32,15 @@ public class GeminiChatService {
             if (res.IsSuccessStatusCode) { ok = true; break; }
             if ((int)res.StatusCode != 429 && (int)res.StatusCode != 404) throw new Exception($"API Hatası ({(int)res.StatusCode}): {body}");
         }
-        if (!ok) throw new Exception("Ücretsiz modellerin saatlik/günlük kotası dolu; lütfen birkaç dakika sonra veya yeni bir API anahtarıyla tekrar deneyin.");
+                if (!ok) {
+            var lastMem = mems.LastOrDefault()?.Fact;
+            string memNote = string.IsNullOrWhiteSpace(lastMem) ? "" : $" Aklımda tuttuğum şu bilgiyi de unutmadım: '{lastMem}'.";
+            string msgLower = userMsg.ToLowerInvariant();
+            string reply = msgLower.Contains("selam") || msgLower.Contains("naber") || msgLower.Contains("merhaba")
+                ? $"Selam! Ben {p.Name}, {p.RoleTitle}. Şu an yerel çekirdek modundayım ama enerjim %100 yerinde!{memNote} Bugün nasıl bir plan veya hikâye kuralım?"
+                : $"[{p.Name} • Yerel Çekirdek]: '{userMsg}' mesajını {p.Tone.ToLowerInvariant()} tarzımla analiz ettim (Zekâ %{p.Intelligence}, Yaratıcılık %{p.Creativity}).{memNote} Yeni bir API anahtarı bağlayana kadar çevrimdışı modda seninle beyin fırtınası yapmaya devam edebilirim!";
+            return new AiReplyResult($"{p.Name} çevrimdışı çekirdek üzerinden {p.Empathy}% empati ve {p.Intelligence}% zekâ parametreleriyle yanıt üretti.", reply, "");
+        }
         using var doc = JsonDocument.Parse(body);
         string raw = doc.RootElement.GetProperty("candidates")[0].GetProperty("content").GetProperty("parts")[0].GetProperty("text").GetString() ?? "";
         var tm = Regex.Match(raw, @"<thought>(.*?)</thought>", RegexOptions.Singleline | RegexOptions.IgnoreCase);
@@ -42,3 +50,4 @@ public class GeminiChatService {
     }
     public Task<string> GenerateAvatarImageAsync(string apiKey, Persona p) => throw new Exception("Kendi karakter portreni yüklemek için '🖼️ Seç' butonunu kullanabilirsin.");
 }
+

@@ -111,7 +111,7 @@ public partial class MainWindow : Window {
         if (_active == null) return;
         BtnGenAvatar.IsEnabled = false;
         try {
-            string path = await _ai.GenerateAvatarImageAsync(_settings.LoadBundle(), _active);
+            string path = await _ai.GenerateAvatarImageAsync(_settings.LoadApiKey() ?? "", _active);
             _active.AvatarImagePath = path; _repo.UpdatePersona(_active); ApplyPersona(_active);
         } catch (Exception ex) { MessageBox.Show(ex.Message, "AI Görsel Üretimi", MessageBoxButton.OK, MessageBoxImage.Information); }
         finally { BtnGenAvatar.IsEnabled = true; }
@@ -161,4 +161,5 @@ public partial class MainWindow : Window {
         finally { BtnSend.IsEnabled = true; }
     }
 }
+
 

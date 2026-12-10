@@ -74,7 +74,7 @@ public sealed class OpenAiProvider : IAiProvider
 
         request.Content = JsonContent.Create(new
         {
-            model = isGroq ? "llama-3.3-70b-versatile" : "gpt-4.1-mini",
+            model = isGroq ? "openai/gpt-oss-120b" : "gpt-4.1-mini",
             messages,
             max_completion_tokens = 1000
         });

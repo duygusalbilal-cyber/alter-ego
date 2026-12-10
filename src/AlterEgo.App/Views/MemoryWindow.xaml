@@ -1,0 +1,79 @@
+<Window x:Class="AlterEgo.Views.MemoryWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="ALTER EGO - Karakter Hafizasi"
+ Width="820" Height="650"
+ MinWidth="600" MinHeight="500"
+ WindowStartupLocation="CenterOwner">
+
+ <Grid Margin="26">
+  <Grid.RowDefinitions>
+   <RowDefinition Height="Auto"/>
+   <RowDefinition Height="*"/>
+   <RowDefinition Height="Auto"/>
+  </Grid.RowDefinitions>
+
+  <StackPanel Margin="0,0,0,18">
+   <TextBlock Text="KARAKTER HAFIZASI"
+    FontSize="28" FontWeight="Bold"/>
+
+   <TextBlock x:Name="CharacterTitle"
+    Foreground="{StaticResource AccentBrush}"
+    FontSize="18" Margin="0,8"/>
+
+   <TextBlock TextWrapping="Wrap"
+    Foreground="{StaticResource MutedBrush}"
+    Text="Sadece izin verdiginiz bilgiler kaydedilir. Sifre, kimlik ve banka bilgilerini eklemeyin. Kayitlar AI sohbetinde kullanilabilir."/>
+  </StackPanel>
+
+  <ListBox Grid.Row="1"
+   x:Name="MemoryList"
+   SelectionChanged="SelectMemory"
+   Background="{StaticResource CardBrush}"
+   Foreground="{StaticResource TextBrush}"
+   BorderThickness="0"
+   ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+
+   <ListBox.ItemTemplate>
+    <DataTemplate>
+     <Border Padding="12" Margin="4"
+      Background="{StaticResource SecondaryBrush}"
+      CornerRadius="10">
+      <StackPanel>
+       <TextBlock Text="{Binding Content}"
+        TextWrapping="Wrap" FontSize="15"/>
+       <TextBlock Text="{Binding CreatedAt}"
+        FontSize="11" Margin="0,8,0,0"
+        Foreground="{StaticResource MutedBrush}"/>
+      </StackPanel>
+     </Border>
+    </DataTemplate>
+   </ListBox.ItemTemplate>
+  </ListBox>
+
+  <StackPanel Grid.Row="2" Margin="0,16,0,0">
+
+   <TextBox x:Name="MemoryInput"
+    Height="100" AcceptsReturn="True"
+    TextWrapping="Wrap" MaxLength="4000"
+    VerticalScrollBarVisibility="Auto"/>
+
+   <CheckBox x:Name="Consent"
+    Foreground="{StaticResource TextBrush}"
+    Margin="0,12"
+    Content="Bu bilginin kaydedilmesine ve AI sohbetinde kullanilmasina izin veriyorum."/>
+
+   <WrapPanel>
+    <Button Content="+ Yeni kayit" Click="AddMemory"/>
+    <Button Content="Duzenle" Click="EditMemory"/>
+    <Button Content="Sil" Click="DeleteMemory"
+     Background="#7B3048"/>
+    <Button Content="Hafizayi temizle" Click="ClearMemory"
+     Background="#7B3048"/>
+   </WrapPanel>
+
+   <TextBlock x:Name="Status"
+    Margin="0,12,0,0" TextWrapping="Wrap"/>
+  </StackPanel>
+ </Grid>
+</Window>

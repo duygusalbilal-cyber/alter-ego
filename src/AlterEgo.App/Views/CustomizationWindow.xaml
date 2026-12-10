@@ -1,4 +1,4 @@
-<Window x:Class="AlterEgo.Views.CustomizationWindow"
+<Window Foreground="#F5F5FA" Background="#09090F" x:Class="AlterEgo.Views.CustomizationWindow"
  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  Title="ALTER EGO - Karakter Studyosu"

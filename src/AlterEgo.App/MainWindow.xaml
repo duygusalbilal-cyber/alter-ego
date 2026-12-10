@@ -1,4 +1,235 @@
-<Window Foreground="#F5F5FA" Background="#09090F" x:Class="AlterEgo.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="ALTER EGO" Icon="pack://application:,,,/Assets/icon.png" Width="1180" Height="760" MinWidth="780" MinHeight="520" WindowStartupLocation="CenterScreen">
-<Grid><Grid.ColumnDefinitions><ColumnDefinition Width="220"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><Border Background="{StaticResource SecondaryBrush}" Padding="16"><StackPanel><Image Source="pack://application:,,,/Assets/icon.png" Width="112" Height="112"/><TextBlock Text="ALTER EGO" FontSize="22" HorizontalAlignment="Center" Margin="0,8,0,24"/><Button Content="Karakterler" Click="All"/><Button Content="Favoriler" Click="Favorites"/><Button Content="+ Yeni karakter" Click="Create"/><Button Content="AI Sohbet" Click="OpenChat"/><Button Content="Dashboard" Click="OpenDashboard"/>
-<Button Content="Karakter Studyosu" Click="OpenCustomization"/>
-<Button Content="Discover" Click="OpenDiscover"/><Button Content="Karakter Hafizasi" Click="OpenMemory"/><Button Content="Ayarlar" Click="OpenSettings"/></StackPanel></Border><Grid Grid.Column="1" Margin="24"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions><TextBlock x:Name="Heading" Text="Karakter kütüphanesi" FontSize="30"/><DockPanel Grid.Row="1" Margin="0,12"><TextBlock Text="Ara / tür filtrele" DockPanel.Dock="Top"/><TextBox x:Name="Search" TextChanged="Filter"/><TextBox x:Name="Category" Width="160" TextChanged="Filter"/></DockPanel><ListBox x:Name="Library" Grid.Row="2" Background="{StaticResource CardBrush}" Foreground="{StaticResource TextBrush}" DisplayMemberPath="Name"/><WrapPanel Grid.Row="3"><Button Content="Düzenle" Click="Edit"/><Button Content="Kopyala" Click="Duplicate"/><Button Content="Favoriye ekle" Click="AddFavorite"/><Button Content="Favoriden çıkar" Click="RemoveFavorite"/><Button Content="Sil" Click="Delete"/><Button Content="Dışa aktar" Click="Export"/><Button Content="İçe aktar" Click="Import"/></WrapPanel></Grid></Grid></Window>
+<Window x:Class="AlterEgo.MainWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="ALTER EGO - Premium Edition"
+ Icon="pack://application:,,,/Assets/icon.png"
+ Background="#09090F" Foreground="#F5F5FA"
+ Width="1280" Height="820"
+ MinWidth="980" MinHeight="650"
+ WindowStartupLocation="CenterScreen"
+ FontFamily="Segoe UI">
+
+ <Window.Resources>
+  <Style x:Key="Nav" TargetType="Button">
+   <Setter Property="Background" Value="#191927"/>
+   <Setter Property="Foreground" Value="#F5F5FA"/>
+   <Setter Property="FontSize" Value="14"/>
+   <Setter Property="Padding" Value="18,12"/>
+   <Setter Property="Margin" Value="0,3"/>
+   <Setter Property="HorizontalContentAlignment" Value="Left"/>
+   <Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="Button">
+      <Border x:Name="Surface"
+       Background="{TemplateBinding Background}"
+       CornerRadius="9"
+       Padding="{TemplateBinding Padding}">
+       <ContentPresenter
+        HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+        VerticalAlignment="Center"/>
+      </Border>
+      <ControlTemplate.Triggers>
+       <Trigger Property="IsMouseOver" Value="True">
+        <Setter TargetName="Surface" Property="Background" Value="#7040B8"/>
+       </Trigger>
+       <Trigger Property="IsPressed" Value="True">
+        <Setter TargetName="Surface" Property="Background" Value="#4B8CFF"/>
+       </Trigger>
+      </ControlTemplate.Triggers>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
+ </Window.Resources>
+
+ <Grid>
+  <Grid.ColumnDefinitions>
+   <ColumnDefinition Width="248"/>
+   <ColumnDefinition Width="*"/>
+  </Grid.ColumnDefinitions>
+
+  <Border Background="#12121D"
+   BorderBrush="#29293B" BorderThickness="0,0,1,0"
+   Padding="18">
+   <DockPanel>
+    <StackPanel DockPanel.Dock="Bottom" Margin="0,18,0,0">
+     <Button Style="{StaticResource Nav}"
+      Content="Ayarlar" Click="OpenSettings"/>
+     <TextBlock Text="ALTER EGO / PREMIUM"
+      Foreground="#77778F" FontSize="10"
+      Margin="8,16,0,0"/>
+    </StackPanel>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+     <StackPanel>
+      <Image Source="pack://application:,,,/Assets/icon.png"
+       Width="100" Height="100" Margin="0,8,0,8"/>
+      <TextBlock Text="ALTER EGO"
+       FontSize="24" FontWeight="Bold"
+       HorizontalAlignment="Center"/>
+      <TextBlock Text="YOUR DIGITAL UNIVERSE"
+       Foreground="#9B5CFF" FontSize="10"
+       HorizontalAlignment="Center" Margin="0,5,0,28"/>
+
+      <TextBlock Text="WORKSPACE" Foreground="#77778F"
+       FontSize="11" Margin="8,0,0,8"/>
+
+      <Button Style="{StaticResource Nav}"
+       Content="Dashboard" Click="OpenDashboard"/>
+      <Button Style="{StaticResource Nav}"
+       Content="Karakterler" Click="All"/>
+      <Button Style="{StaticResource Nav}"
+       Content="Favoriler" Click="Favorites"/>
+      <Button Style="{StaticResource Nav}"
+       Content="AI Sohbet" Click="OpenChat"/>
+
+      <TextBlock Text="STUDIO" Foreground="#77778F"
+       FontSize="11" Margin="8,24,0,8"/>
+
+      <Button Style="{StaticResource Nav}"
+       Content="Karakter Stüdyosu" Click="OpenCustomization"/>
+      <Button Style="{StaticResource Nav}"
+       Content="Karakter Hafızası" Click="OpenMemory"/>
+      <Button Style="{StaticResource Nav}"
+       Content="Discover" Click="OpenDiscover"/>
+     </StackPanel>
+    </ScrollViewer>
+   </DockPanel>
+  </Border>
+
+  <Grid Grid.Column="1" Margin="30">
+   <Grid.RowDefinitions>
+    <RowDefinition Height="Auto"/>
+    <RowDefinition Height="Auto"/>
+    <RowDefinition Height="Auto"/>
+    <RowDefinition Height="*"/>
+    <RowDefinition Height="Auto"/>
+   </Grid.RowDefinitions>
+
+   <Border CornerRadius="16" Padding="24" Margin="0,0,0,22">
+    <Border.Background>
+     <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+      <GradientStop Color="#30204F" Offset="0"/>
+      <GradientStop Color="#142442" Offset="1"/>
+     </LinearGradientBrush>
+    </Border.Background>
+    <DockPanel>
+     <Button DockPanel.Dock="Right"
+      Style="{StaticResource Nav}"
+      Background="#9B5CFF"
+      Content="+ Yeni karakter" Click="Create"
+      VerticalAlignment="Center"/>
+     <StackPanel>
+      <TextBlock Text="ALTER EGO UNIVERSE"
+       Foreground="#B99AFF" FontSize="11"/>
+      <TextBlock Text="Hayal et. Oluştur. Konuş."
+       FontSize="26" FontWeight="SemiBold" Margin="0,8"/>
+      <TextBlock Text="Kendi dijital dünyanı oluştur."
+       Foreground="#B5B5CD" FontSize="13"/>
+     </StackPanel>
+    </DockPanel>
+   </Border>
+
+   <TextBlock Grid.Row="1" x:Name="Heading"
+    Text="Karakter kütüphanesi"
+    FontSize="25" FontWeight="SemiBold"/>
+
+   <Grid Grid.Row="2" Margin="0,16,0,18">
+    <Grid.ColumnDefinitions>
+     <ColumnDefinition Width="*"/>
+     <ColumnDefinition Width="220"/>
+    </Grid.ColumnDefinitions>
+    <StackPanel Margin="0,0,14,0">
+     <TextBlock Text="Karakter ara" Foreground="#A0A0B5"
+      Margin="0,0,0,6"/>
+     <TextBox x:Name="Search" Height="40"
+      Padding="12,8" FontSize="14" TextChanged="Filter"/>
+    </StackPanel>
+    <StackPanel Grid.Column="1">
+     <TextBlock Text="Tür filtrele" Foreground="#A0A0B5"
+      Margin="0,0,0,6"/>
+     <TextBox x:Name="Category" Height="40"
+      Padding="12,8" FontSize="14" TextChanged="Filter"/>
+    </StackPanel>
+   </Grid>
+
+   <ListBox Grid.Row="3" x:Name="Library"
+    Background="Transparent" BorderThickness="0"
+    ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+
+    <ListBox.ItemsPanel>
+     <ItemsPanelTemplate>
+      <WrapPanel/>
+     </ItemsPanelTemplate>
+    </ListBox.ItemsPanel>
+
+    <ListBox.ItemContainerStyle>
+     <Style TargetType="ListBoxItem">
+      <Setter Property="Padding" Value="0"/>
+      <Setter Property="Margin" Value="0,0,14,14"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+       <Setter.Value>
+        <ControlTemplate TargetType="ListBoxItem">
+         <Border x:Name="Card" Background="#191927"
+          BorderBrush="#29293B" BorderThickness="1"
+          CornerRadius="14" Padding="18">
+          <ContentPresenter/>
+         </Border>
+         <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True">
+           <Setter TargetName="Card" Property="BorderBrush" Value="#4B8CFF"/>
+          </Trigger>
+          <Trigger Property="IsSelected" Value="True">
+           <Setter TargetName="Card" Property="BorderBrush" Value="#9B5CFF"/>
+           <Setter TargetName="Card" Property="Background" Value="#29203E"/>
+          </Trigger>
+         </ControlTemplate.Triggers>
+        </ControlTemplate>
+       </Setter.Value>
+      </Setter>
+     </Style>
+    </ListBox.ItemContainerStyle>
+
+    <ListBox.ItemTemplate>
+     <DataTemplate>
+      <StackPanel Width="180" Height="200">
+       <Border Height="108" CornerRadius="9">
+        <Border.Background>
+         <LinearGradientBrush>
+          <GradientStop Color="#30204F" Offset="0"/>
+          <GradientStop Color="#172D4B" Offset="1"/>
+         </LinearGradientBrush>
+        </Border.Background>
+        <TextBlock Text="AE" FontSize="38"
+         FontWeight="Bold" Foreground="#9B5CFF"
+         HorizontalAlignment="Center"
+         VerticalAlignment="Center"/>
+       </Border>
+       <TextBlock Text="{Binding Name}" FontSize="18"
+        FontWeight="SemiBold" Margin="0,12,0,4"
+        TextTrimming="CharacterEllipsis"/>
+       <TextBlock Text="{Binding Category}"
+        Foreground="#9B5CFF" FontSize="12"/>
+       <TextBlock Text="{Binding Description}"
+        Foreground="#A0A0B5" FontSize="12"
+        TextWrapping="Wrap" MaxHeight="32"
+        Margin="0,6,0,0"/>
+      </StackPanel>
+     </DataTemplate>
+    </ListBox.ItemTemplate>
+   </ListBox>
+
+   <WrapPanel Grid.Row="4" Margin="0,12,0,0">
+    <Button Content="Düzenle" Click="Edit"/>
+    <Button Content="Kopyala" Click="Duplicate"/>
+    <Button Content="Favoriye ekle" Click="AddFavorite"/>
+    <Button Content="Favoriden çıkar" Click="RemoveFavorite"/>
+    <Button Content="Sil" Click="Delete"/>
+    <Button Content="Dışa aktar" Click="Export"/>
+    <Button Content="İçe aktar" Click="Import"/>
+   </WrapPanel>
+  </Grid>
+ </Grid>
+</Window>

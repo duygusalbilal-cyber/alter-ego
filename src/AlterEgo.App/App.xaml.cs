@@ -16,8 +16,8 @@ public partial class App : Application
             ShutdownMode = ShutdownMode.OnMainWindowClose;
             MainWindow.Show();
             splash.Close();
-        } catch (Exception) {
-            MessageBox.Show("Uygulama başlatılamadı.", "ALTER EGO");
+        } catch (Exception ex) {
+            System.IO.File.WriteAllText(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "ALTER-EGO-ERROR.txt"), ex.ToString()); MessageBox.Show(ex.ToString(), "ALTER EGO - HATA");
             Shutdown(1);
         }
     }

@@ -6,7 +6,7 @@
  WindowStartupLocation="CenterOwner">
  <StackPanel Margin="28">
   <TextBlock Text="API ve gizlilik" FontSize="28"/>
-  <TextBlock Text="OpenAI API" FontSize="18" Margin="0,20,0,8"/>
+  <TextBlock Text="OpenAI / Groq API" FontSize="18" Margin="0,20,0,8"/>
   <TextBlock Text="API anahtari Windows DPAPI ile korunur."
    TextWrapping="Wrap" Margin="0,0,0,12"/>
   <PasswordBox x:Name="KeyBox"/>
@@ -16,6 +16,6 @@
    <Button Content="Anahtari sil" Click="DeleteKey"/>
   </WrapPanel>
   <TextBlock Margin="0,20,0,0" TextWrapping="Wrap"
-   Text="AI sohbeti kullanildiginda karakter bilgileri, son mesajlar ve onayli hafiza kayitlari OpenAI servisine gonderilir. API kullanimi ucretli olabilir."/>
+   Text="AI sohbeti kullanildiginda karakter bilgileri, son mesajlar ve onayli hafiza kayitlari Secilen AI servisine gonderilir. API kullanimi ucretli olabilir."/>
  </StackPanel>
 </Window>

@@ -109,8 +109,21 @@ public partial class ChatWindow : Window
             return;
         }
 
+        string key;
+        try { key = AlterEgo.Security.ApiKeyStore.Load(); }
+        catch { Status.Text = "API anahtari okunamadi."; return; }
+
+        if (string.IsNullOrWhiteSpace(key))
+        {
+            Status.Text = "API anahtari ayarlanmamis.";
+            return;
+        }
+
+        var service = key.StartsWith("gsk_", StringComparison.Ordinal)
+            ? "Groq" : "OpenAI";
+
         if (MessageBox.Show(
-            "Mesajlar ve onayli hafiza OpenAI servisine gonderilsin mi?",
+            $"Mesajlar ve onayli hafiza {service} servisine gonderilsin mi?",
             "AI baglantisi", MessageBoxButton.YesNo)
             != MessageBoxResult.Yes)
             return;

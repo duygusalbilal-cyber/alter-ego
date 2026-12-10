@@ -32,6 +32,7 @@ public sealed class OpenAiProvider : IAiProvider
             throw new InvalidOperationException(
                 "API anahtari ayarlanmamis.");
 
+        bool isGroq = key.StartsWith("gsk_", StringComparison.Ordinal);
         var systemPrompt = $"""
         Roleplay the following fictional character.
         Respond in Turkish unless the user requests another language.
@@ -64,14 +65,16 @@ public sealed class OpenAiProvider : IAiProvider
 
         using var request = new HttpRequestMessage(
             HttpMethod.Post,
-            "https://api.openai.com/v1/chat/completions");
+            isGroq
+                ? "https://api.groq.com/openai/v1/chat/completions"
+                : "https://api.openai.com/v1/chat/completions");
 
         request.Headers.Authorization =
             new AuthenticationHeaderValue("Bearer", key);
 
         request.Content = JsonContent.Create(new
         {
-            model = "gpt-4.1-mini",
+            model = isGroq ? "llama-3.3-70b-versatile" : "gpt-4.1-mini",
             messages,
             max_completion_tokens = 1000
         });

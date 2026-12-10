@@ -14,7 +14,7 @@
   </Grid.RowDefinitions>
 
   <StackPanel Margin="0,0,0,18">
-   <TextBlock Text="KARAKTER HAFIZASI"
+   <TextBlock Text="Karakter hafızası"
     FontSize="28" FontWeight="Bold"/>
 
    <TextBlock x:Name="CharacterTitle"
@@ -23,10 +23,10 @@
 
    <TextBlock TextWrapping="Wrap"
     Foreground="{StaticResource MutedBrush}"
-    Text="Sadece izin verdiginiz bilgiler kaydedilir. Sifre, kimlik ve banka bilgilerini eklemeyin. Kayitlar AI sohbetinde kullanilabilir."/>
+    Text="Sadece izin verdiğiniz bilgiler kaydedilir. Şifre, kimlik ve banka bilgilerini eklemeyin. Kayıtlar AI sohbetinde kullanılabilir."/>
   </StackPanel>
 
-  <ListBox Grid.Row="1"
+  <DockPanel Grid.Row="1"><TextBox DockPanel.Dock="Top" x:Name="MemorySearch" TextChanged="SearchMemory" Margin="0,0,0,8" ToolTip="Hafıza kayıtlarında ara"/><ListBox
    x:Name="MemoryList"
    SelectionChanged="SelectMemory"
    Background="{StaticResource CardBrush}"
@@ -42,14 +42,14 @@
       <StackPanel>
        <TextBlock Text="{Binding Content}"
         TextWrapping="Wrap" FontSize="15"/>
-       <TextBlock Text="{Binding CreatedAt}"
+       <TextBlock Text="Onaylı yerel kayıt"
         FontSize="11" Margin="0,8,0,0"
         Foreground="{StaticResource MutedBrush}"/>
       </StackPanel>
      </Border>
     </DataTemplate>
    </ListBox.ItemTemplate>
-  </ListBox>
+  </ListBox></DockPanel>
 
   <StackPanel Grid.Row="2" Margin="0,16,0,0">
 

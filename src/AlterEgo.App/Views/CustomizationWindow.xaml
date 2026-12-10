@@ -4,57 +4,16 @@
  Title="ALTER EGO - Karakter Studyosu"
  Width="880" Height="720"
  MinWidth="600" MinHeight="480"
- WindowStartupLocation="CenterOwner">
-
- <ScrollViewer VerticalScrollBarVisibility="Auto">
-  <StackPanel Margin="28">
-
-   <TextBlock Text="KARAKTER STUDYOSU"
-    FontSize="28" FontWeight="Bold"/>
-
-   <TextBlock x:Name="CharacterTitle"
-    FontSize="18" Margin="0,8,0,20"
-    Foreground="{StaticResource AccentBrush}"/>
-
-   <Border CornerRadius="18"
-    Background="{StaticResource CardBrush}"
-    Padding="8" Height="240">
-    <Image x:Name="CoverPreview" Stretch="Uniform"/>
-   </Border>
-
-   <Border Width="170" Height="170"
-    HorizontalAlignment="Center"
-    Margin="0,16" Padding="8"
-    CornerRadius="20"
-    Background="{StaticResource SecondaryBrush}">
-    <Image x:Name="AvatarPreview" Stretch="Uniform"/>
-   </Border>
-
-   <WrapPanel HorizontalAlignment="Center">
-    <Button Content="Avatar yukle" Click="UploadAvatar"/>
-    <Button Content="Kapak yukle" Click="UploadCover"/>
-    <Button Content="Avatar sil" Click="DeleteAvatar"
-     Background="#7B3048"/>
-    <Button Content="Kapak sil" Click="DeleteCover"
-     Background="#7B3048"/>
-   </WrapPanel>
-
-   <TextBlock Text="PNG ve JPEG | En fazla 15 MB"
-    HorizontalAlignment="Center" Margin="0,16"
-    Foreground="{StaticResource MutedBrush}"/>
-
-   <TextBlock x:Name="Status" TextWrapping="Wrap"/>
-
-   <Border Background="{StaticResource CardBrush}"
-    Padding="18" CornerRadius="12" Margin="0,20">
-    <StackPanel>
-     <TextBlock Text="AI Gorsel Uretimi"
-      FontSize="18"/>
-     <TextBlock Margin="0,10,0,0" TextWrapping="Wrap"
-      Text="Bu surumde AI gorsel uretim saglayicisi etkin degildir. Kendi gorsellerinizi yukleyebilirsiniz."/>
-    </StackPanel>
-   </Border>
-
-  </StackPanel>
- </ScrollViewer>
-</Window>
+ WindowStartupLocation="CenterOwner"> 
+<ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="28">
+<TextBlock Text="ALTER EGO / STUDIO" Foreground="#9B5CFF" FontSize="12"/>
+<TextBlock Text="Karakter stüdyosu" FontSize="30" Margin="0,8,0,20"/>
+<Grid Height="300"><Border Height="240" VerticalAlignment="Top" CornerRadius="16" Background="{StaticResource BrandGradient}"/>
+<Image x:Name="CoverPreview" Height="240" VerticalAlignment="Top" Stretch="UniformToFill" ClipToBounds="True"/>
+<Grid Width="120" Height="120" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="24,0,0,0">
+<Ellipse Fill="#191927" Stroke="#9B5CFF" StrokeThickness="3"/><TextBlock Text="AE" FontSize="30" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+<Image x:Name="AvatarPreview" Width="112" Height="112" Stretch="UniformToFill"><Image.Clip><EllipseGeometry Center="56,56" RadiusX="56" RadiusY="56"/></Image.Clip></Image></Grid></Grid>
+<TextBlock x:Name="CharacterTitle" FontSize="25" Margin="24,8,0,18"/>
+<Border Background="#191927" CornerRadius="14" Padding="16"><StackPanel><TextBlock Text="Görsellerini yönet" FontSize="18"/><WrapPanel Margin="0,10"><Button Content="Avatar yükle" Click="UploadAvatar"/><Button Content="Kapak yükle" Click="UploadCover"/><Button Content="Avatar sil" Click="DeleteAvatar" Background="#7B3048"/><Button Content="Kapak sil" Click="DeleteCover" Background="#7B3048"/></WrapPanel><TextBlock Text="PNG / JPEG · 15 MB · 4096 piksel" Foreground="#9999B0"/><TextBlock x:Name="Status" TextWrapping="Wrap" Margin="0,12,0,0"/></StackPanel></Border>
+<TextBlock Text="AI görsel üretimi etkin değil. Kendi görsellerinizi yükleyebilirsiniz." TextWrapping="Wrap" Foreground="#9999B0" Margin="0,16"/>
+</StackPanel></ScrollViewer></Window>

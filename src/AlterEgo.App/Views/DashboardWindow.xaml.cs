@@ -1,4 +1,6 @@
 using System;
+using System.Linq;
+using AlterEgo.Data;
 using System.Windows;
 using AlterEgo.Services;
 
@@ -32,6 +34,9 @@ public partial class DashboardWindow : Window
         try
         {
             var stats = DashboardService.Load();
+            var repo = new CharacterRepository();
+            RecentCharacters.ItemsSource = repo.List().Take(5).ToList();
+            FavoriteCharacters.ItemsSource = repo.List(favorites:true);
 
             CharacterCount.Text = stats.Characters.ToString();
             FavoriteCount.Text = stats.Favorites.ToString();

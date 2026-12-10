@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using AlterEgo.Models;
@@ -46,10 +47,12 @@ public partial class MemoryWindow : Window
         Execute(() =>
         {
             var items = service.List(character.Id);
-            MemoryList.ItemsSource = items;
+            MemoryList.ItemsSource = items.Where(x => x.Content.Contains(MemorySearch.Text, StringComparison.CurrentCultureIgnoreCase)).ToList();
             Status.Text = $"{items.Count} hafiza kaydi.";
         });
     }
+
+    private void SearchMemory(object sender, TextChangedEventArgs e) { if (IsLoaded) Reload(); }
 
     private void ResetInput()
     {

@@ -38,7 +38,7 @@
     </Grid>
    </Border>
 
-   <TextBlock Text="EVRENININ ISTATISTIKLERI"
+   <TextBlock Text="Evreninin istatistikleri"
     FontSize="20" Margin="0,28,0,12"/>
 
    <UniformGrid Columns="3">
@@ -106,7 +106,7 @@
     CornerRadius="14" Padding="20" Margin="0,22">
 
     <StackPanel>
-     <TextBlock Text="GUNUN YARATICI FIKRI"
+     <TextBlock Text="Günün yaratıcı fikri"
       FontWeight="Bold"
       Foreground="{StaticResource AccentBrush}"/>
 
@@ -117,6 +117,7 @@
 
    </Border>
 
+   <TextBlock Text="Son güncellenen karakterler" FontSize="20" Margin="0,12"/><ItemsControl x:Name="RecentCharacters" DisplayMemberPath="Name"/><TextBlock Text="Favoriler" FontSize="20" Margin="0,18,0,8"/><ItemsControl x:Name="FavoriteCharacters" DisplayMemberPath="Name"/>
    <TextBlock x:Name="Status" TextWrapping="Wrap"/>
 
    <Button Content="Istatistikleri yenile"

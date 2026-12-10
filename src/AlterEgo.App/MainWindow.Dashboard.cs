@@ -35,10 +35,7 @@ public partial class MainWindow
     private void OpenDiscover(
         object sender, RoutedEventArgs e)
     {
-        MessageBox.Show(
-            "Yerel karakter paketlerini kutuphanedeki ice aktarma secenegiyle kesfedebilirsiniz.\n\nCevrimici topluluk bu surumde etkin degildir.",
-            "ALTER EGO - Discover",
-            MessageBoxButton.OK,
-            MessageBoxImage.Information);
+        var dialog = new DiscoverWindow { Owner = this };
+        if (dialog.ShowDialog() == true) Import(sender, e);
     }
 }

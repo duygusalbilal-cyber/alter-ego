@@ -11,7 +11,32 @@ public partial class MainWindow : Window
 {
  private readonly CharacterRepository repo=new();
  private bool favorites;
- public MainWindow(){InitializeComponent();Refresh();}
+ public MainWindow()
+{
+    InitializeComponent();
+    Refresh();
+
+    Activated += (_, _) =>
+    {
+        var id = Selected?.Id;
+        Run(() =>
+        {
+            Refresh();
+            if (id != null)
+            {
+                foreach (var item in Library.Items)
+                {
+                    if (item is Character character &&
+                        character.Id == id)
+                    {
+                        Library.SelectedItem = item;
+                        break;
+                    }
+                }
+            }
+        });
+    };
+}
  private Character? Selected=>Library.SelectedItem as Character;
  private void Run(Action action){try{action();}catch(Exception){MessageBox.Show("İşlem tamamlanamadı. Dosya veya veri ayarlarını kontrol edin.","ALTER EGO");}}
  private void Refresh(){if(Library!=null) Library.ItemsSource=repo.List(Search.Text.Trim(),Category.Text.Trim(),favorites);}
